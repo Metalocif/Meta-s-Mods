@@ -41,7 +41,7 @@ ANIMS.StatusOppression = ANIMS.StatusBase:new{ Image = "libs/status/oppressed_ic
 ANIMS.StatusGlory = ANIMS.StatusBase:new{ Image = "libs/status/glory_icon.png", PosX = -5}
 ANIMS.StatusGuardian = ANIMS.StatusBase:new{ Image = "libs/status/guardian_icon.png", PosX = 5}
 ANIMS.StatusGunk = ANIMS.StatusBase:new{ Image = "libs/status/gunkanim.png", PosX = -5, NumFrames = 6}
-ANIMS.GunkPuddle_Explode = Animation:new{Image = "effects/explo_gunkpuddle.png", NumFrames = 4, Time = 0.1, PosX = -30, PosY = -25}
+ANIMS.GunkPuddle_Explode = Animation:new{Image = "libs/status/explo_gunkpuddle.png", NumFrames = 4, Time = 0.1, PosX = -30, PosY = -25}
 ANIMS.StatusHemorrhage = ANIMS.StatusBase:new{ Image = "libs/status/hemorrhage.png", PosX = -5, PosY = 10, NumFrames = 6, Time = 0.2}
 ANIMS.StatusLeechSeed = ANIMS.StatusBase:new{ Image = "libs/status/leechseed.png", PosX = -5, PosY = 5}
 ANIMS.StatusNecrosis = ANIMS.StatusBase:new{ Image = "libs/status/necrosis_icon.png"}
@@ -101,6 +101,9 @@ Location["libs/status/dry_icon_remove.png"] = Point(-5,0)
 
 Location["libs/status/guardian_icon.png"] = Point(-5,0)
 Location["libs/status/guardian_icon_remove.png"] = Point(-5,0)
+
+Location["libs/status/gunk_icon.png"] = Point(-5,0)
+Location["libs/status/gunk_icon_remove.png"] = Point(-5,0)
 
 Location["libs/status/glory_icon.png"] = Point(-5,0)
 Location["libs/status/glory_icon_remove.png"] = Point(-5,0)
@@ -402,6 +405,19 @@ mt.__newindex = function(SpaceDamageInstance, key, value)
 			SpaceDamageInstance.sScript = string.format("Status.RemoveStatus(%s, %q)", id, "Guardian")
 		end
         return
+	elseif key == "iGunk" then
+		if value and value ~= STATUS_REMOVE then
+			SpaceDamageInstance.sImageMark = "libs/status/gunk_icon.png"
+			if type(value) == "string" then
+				SpaceDamageInstance.sScript = string.format("Status.ApplyGunk(%s, %s)", id, value)
+			else
+				SpaceDamageInstance.sScript = string.format("Status.ApplyGunk(%s)", id)
+			end
+		else
+			SpaceDamageInstance.sImageMark = "libs/status/gunk_icon_remove.png"
+			SpaceDamageInstance.sScript = string.format("Status.RemoveStatus(%s, %q)", id, "Gunk")
+		end
+        return
 	elseif key == "iGlory" then
         if value > 0 and value ~= STATUS_REMOVE then
 			SpaceDamageInstance.sImageMark = "libs/status/glory_icon.png"
@@ -515,7 +531,7 @@ mt.__newindex = function(SpaceDamageInstance, key, value)
         if value == 1 then
 			if Status.GetStatus(id, "Wet") or Status.GetStatus(id, "Shocked") then
 				SpaceDamageInstance.sImageMark = "libs/status/shocked_icon_stun.png"
-				SpaceDamageInstance.sScript = string.format("Board:GetPawn(%s):ClearQueued() Status.ApplyShocked(%s, %s)", id, id, tostring(not (SpaceDamageInstance.iDamage > 0 and SpaceDamageInstance.iDamage ~= DAMAGE_ZERO)))
+				SpaceDamageInstance.sScript = string.format("Status.ApplyShocked(%s, %s)", id, tostring(not (SpaceDamageInstance.iDamage > 0 and SpaceDamageInstance.iDamage ~= DAMAGE_ZERO)))
 			else
 				SpaceDamageInstance.sImageMark = "libs/status/shocked_icon.png"
 				SpaceDamageInstance.sScript = string.format("Status.ApplyShocked(%s, %s)", id, tostring(not (SpaceDamageInstance.iDamage > 0 and SpaceDamageInstance.iDamage ~= DAMAGE_ZERO)))
@@ -912,10 +928,6 @@ function Status.ApplyGuardian(id, turns)
 	if not mission then return end
 	turns = turns or 1
 	if Status.IsImmuneTo(pawn, "Guardian") then return end
-	if _G[pawn:GetType()].OnAppliedGunk then
-		_G[pawn:GetType()].OnAppliedGunk(id)
-		return
-	end
 	mission.GuardianTable[id] = turns
 	CustomAnim:add(id, "StatusGuardian")
 end
@@ -1066,6 +1078,7 @@ function Status.ApplyShocked(id, doFirstFlip)
 			pawn:ClearQueued()
 		elseif pawn:GetTeam() == TEAM_PLAYER then
 			Status.ApplySleep(id, 1)
+			Status.RemoveStatus(id, "Shocked")
 		end
 		Board:AddAnimation(pawn:GetSpace(),"Lightning_Hit",1)
 	else
@@ -1436,30 +1449,53 @@ local function getWeaponKey(id, key)		--helper function to generate the extra We
 end
 
 local function GenerateWeakenWeapons()
-	for id, weapon in pairs(_G) do
-		if weapon and type(weapon) == "table" and weapon.Class and 
-		((weapon.Damage and weapon.Damage > 0) or (weapon.MinDamage and weapon.MinDamage > 0) or (weapon.OuterDamage and weapon.OuterDamage > 0) or (weapon.LineDamage and weapon.LineDamage > 0)) and 
-		(weapon.Class == "Enemy" or weapon.Class == "") and weapon.Original == nil then
-			local i = 1
-			local amount = 1
-			if weapon.Damage and weapon.Damage == DAMAGE_DEATH then amount = 991 end
-			repeat
-				--for an alpha firefly's weapon weakened 3 times, its ID is 3weakerFireflyAtk2
-				_G[i.."weaker"..id] =  _G[id]:new{ Damage = weapon.Damage - amount, Original = id, }
-				if weapon.MinDamage and weapon.MinDamage > 0 then _G[i.."weaker"..id].MinDamage = math.max(weapon.MinDamage - amount, 0) end
-				if weapon.OuterDamage and weapon.OuterDamage > 0 then _G[i.."weaker"..id].OuterDamage = math.max(weapon.OuterDamage - amount, 0) end
-				if weapon.LineDamage and weapon.LineDamage > 0 then _G[i.."weaker"..id].LineDamage = math.max(weapon.LineDamage - amount, 0) end
-				_G[i.."weaker"..id].GetName = function(self) return getWeaponKey(self.Original, "Name") end
-				_G[i.."weaker"..id].GetDescription = function(self) return getWeaponKey(self.Original, "Description") end
-				_G[i.."weaker"..id].GetIcon = function(self) return "weapons/enemy_scorpion1.png" end
-				_G[i.."weaker"..id].GetClass = function(self) return "Enemy" end
-				setmetatable(_G[i.."weaker"..id], {__index = _G[id]})
-				--no idea why we need both that and the rest but we do
-				i = i + 1
-				amount = amount + 1
-			until weapon.Damage - amount < 0 or i > 9
-		end
-	end
+    local weapons = {}
+    for id, weapon in pairs(_G) do
+        if type(id) == "string" and type(weapon) == "table"
+        and weapon.Class and (weapon.Class == "Enemy" or weapon.Class == "")
+        and weapon.Original == nil then
+            local maxDamage = 0
+            for _, field in ipairs({"Damage", "MinDamage", "OuterDamage", "LineDamage"}) do
+                local value = weapon[field]
+                if type(value) == "number" and value > maxDamage then maxDamage = value end
+            end
+            if maxDamage > 0 then weapons[#weapons+1] = {id = id, maxDamage = maxDamage} end
+        end
+    end
+    for _, entry in ipairs(weapons) do
+        local id = entry.id
+        local weapon = _G[id]
+        local i = 1
+        local amount = weapon.Damage == DAMAGE_DEATH and 991 or 1
+        repeat
+            local data = {Original = id}
+            if weapon.Damage ~= nil then data.Damage = weapon.Damage - amount end
+            for _, field in ipairs({"MinDamage", "OuterDamage", "LineDamage"}) do
+                local value = weapon[field]
+                if type(value) == "number" and value > 0 then
+                    data[field] = math.max(value - amount, 0)
+                end
+            end
+            local newWeapon = weapon:new(data)
+
+            newWeapon.GetName = function(self)
+                return getWeaponKey(self.Original, "Name")
+            end
+            newWeapon.GetDescription = function(self)
+                return getWeaponKey(self.Original, "Description")
+            end
+            newWeapon.GetIcon = function(self)
+                return "weapons/enemy_scorpion1.png"
+            end
+            newWeapon.GetClass = function(self)
+                return "Enemy"
+            end
+            setmetatable(newWeapon, {__index = weapon})
+            _G[i.."weaker"..id] = newWeapon
+            i = i + 1
+            amount = amount + 1
+        until entry.maxDamage - amount < 0 or i > 9
+    end
 end
 
 local function CreateGloryWeaponAlias(sourceName)
@@ -1525,31 +1561,6 @@ local function GenerateGloryWeapons()
 	end
 end
 
-local function PrepareTables()						--setup all status tables here so we don't need to check everywhere
-	modApi:conditionalHook(function()			--we need the conditional hook for some reason
-		return true and Game ~= nil and GAME ~= nil and (GetCurrentMission() ~= nil)
-	end, 
-	function()
-		local mission = GetCurrentMission()
-		if not mission then 
-			LOG("Delayed status tables for some reason.")
-			modApi:runLater(function() PrepareTables() end)
-		end
-		local tablesList = Status.List()
-		for i = 1, #tablesList do
-			mission[tablesList[i].."Table"] = mission[tablesList[i].."Table"] or {}
-		end
-		mission["AdjScoreTable"] = mission["AdjScoreTable"] or {}
-		if Game:GetTurnCount() == 0 and Game:GetTeamTurn() == TEAM_ENEMY then	--make sure this only runs on mission start?
-			for i = 0, 2 do
-				local pawn = Board:GetPawn(i)
-				if pawn then pawn:SetPowered(true) end		--cancels out the sleep status that carries over for some reason
-			end
-		end
-		LOG("Created status tables.")
-
-	end)
-end
 
 local function WakeUp()
 	for i = 0, 2 do
@@ -1597,22 +1608,24 @@ local function DoTurnStartStatus(mission, wasResetTurn)					--this is for status
 	end
 	if Game:GetTeamTurn() == TEAM_PLAYER or wasResetTurn then						--do confusion on player mechs: they move somewhere random
 		modApi:conditionalHook(function()								--we need the conditional hook for some reason
-			return true and Game ~= nil and GAME ~= nil and GetCurrentMission() ~= nil and not Board:IsBusy()
+			return Game ~= nil and GAME ~= nil and GetCurrentMission() ~= nil and not Board:IsBusy()
 		end, 
 		function()
 			for i = 0, 2 do
 				local pawn = Board:GetPawn(i)
-				local p = pawn:GetSpace()
 				if mission.ConfusionTable[i] ~= nil and pawn and not (pawn:IsDead() or pawn:IsFrozen() or not pawn:IsPowered()) then
+					local p = pawn:GetSpace()
 					local targets = extract_table(Board:GetReachable(p, pawn:GetMoveSpeed(), pawn:GetPathProf()))
-					local hash = math.abs((Game:GetTurnCount() * 73856093) + (i * 19349663) + (p.x * 83492791) + (p.y * 45281989))
-					local index = (hash % #targets) + 1
-					local target = targets[index]
-					if target ~= p then
-						local ret = SkillEffect()
-						ret:AddMove(Board:GetPath(p, target, pawn:GetPathProf()), NO_DELAY)
-						Board:AddEffect(ret)
-						pawn:SetMovementSpent(true)
+					if #targets > 0 then
+						local hash = math.abs((Game:GetTurnCount() * 73856093) + (i * 19349663) + (p.x * 83492791) + (p.y * 45281989))
+						local index = (hash % #targets) + 1
+						local target = targets[index]
+						if target ~= p then
+							local ret = SkillEffect()
+							ret:AddMove(Board:GetPath(p, target, pawn:GetPathProf()), NO_DELAY)
+							Board:AddEffect(ret)
+							pawn:SetMovementSpent(true)
+						end
 					end
 				end
 			end
@@ -1683,8 +1696,12 @@ local function DoTurnStartStatus(mission, wasResetTurn)					--this is for status
 	end
 end
 
-local function EVENT_onModsLoaded()
-	modApi:addMissionEndHook(function()		--restore Glory weapons
+local statusHooksInstalled = false
+
+local function InstallStatusHooks()
+    if statusHooksInstalled then return end
+
+    modApi:addMissionEndHook(function()		--restore Glory weapons
 		local mission = GetCurrentMission()
 		if not mission or not mission.GloryWeaponTable then return end
 		for id, entries in pairs(mission.GloryWeaponTable) do
@@ -1966,35 +1983,16 @@ local function EVENT_onModsLoaded()
 		end
 	end)
 	
-	modApi:addPostStartGameHook(GenerateWeakenWeapons)					--generate the weapons Weaken replaces Vek weapons by
-	modApi:addPreLoadGameHook(GenerateWeakenWeapons)					--also do it on reload otherwise the game is not happy
-	
-	modApi:addPostStartGameHook(GenerateGloryWeapons)					--generate the weapons Weaken replaces Vek weapons by
-	modApi:addPreLoadGameHook(GenerateGloryWeapons)					--also do it on reload otherwise the game is not happy
-	
-	modApi:addMissionStartHook(PrepareTables)							--create tables for all statuses so we don't have to check everywhere
-	modApi:addMissionStartHook(ReaddInsanity)							
-	modApi:addMissionNextPhaseCreatedHook(PrepareTables)				--also do it on next phase otherwise it won't work
-	
-	modApi:addMissionNextPhaseCreatedHook(function()
-		modApi:conditionalHook(function()								--we need the conditional hook for some reason
-			return true and Game ~= nil and GAME ~= nil and GetCurrentMission() ~= nil
-		end, 
-		function()
-			ReapplyOverheal()
-		end)
-	end)				--Health boosts are lost on game refresh
-	modApi:addPostLoadGameHook(PrepareTables)		
-	modApi:addPostLoadGameHook(ReapplyOverheal)
-	modapiext:addResetTurnHook(ReapplyOverheal)		
-	
-	modApi:addTestMechEnteredHook(PrepareTables)						--also do it on test environment entered
-	
-	modApi:addMissionEndHook(WakeUp)									--remove sleep status because unpowered carries over
-	modApi:addMissionEndHook(StoreInsanity)	
-	modApi:addMissionEndHook(ResetOverheal)	
-	
 	modApi:addPreEnvironmentHook(function(mission)						--this is for status that triggers before Vek actions
+		if mission.AdjScoreTable == nil then 
+			local tablesList = Status.List()
+            for i = 1, #tablesList do
+                local key = tablesList[i] .. "Table"
+                mission[key] = mission[key] or {}
+            end
+            mission.AdjScoreTable = mission.AdjScoreTable or {}
+		end
+		
 		for _, p in ipairs(Board) do
 			mission.AdjScoreTable[p:GetString()] = 0
 		end
@@ -2462,7 +2460,70 @@ local function EVENT_onModsLoaded()
 		end
 		weakenRecoveryAmount = 0
 	end)
-	LOG("Status Library added its hooks.")
+	modApi:addMissionStartHook(ReaddInsanity)
+	modApi:addMissionEndHook(WakeUp)									--remove sleep status because unpowered carries over
+	modApi:addMissionEndHook(StoreInsanity)	
+    statusHooksInstalled = true
+end
+
+local function PrepareTables()
+    modApi:conditionalHook(
+        function()
+			LOG("no")
+            return Game ~= nil and GAME ~= nil and GetCurrentMission() ~= nil
+        end,
+        function()
+            local mission = GetCurrentMission()
+            if mission == nil then return end
+			LOG("  reading status.list")
+            local tablesList = Status.List()
+
+            for i = 1, #tablesList do
+                local key = tablesList[i] .. "Table"
+                mission[key] = mission[key] or {}
+            end
+
+            mission.AdjScoreTable = mission.AdjScoreTable or {}
+
+            --required tables now exist
+            InstallStatusHooks()
+
+            if Board and Game and Game:GetTurnCount() == 0 and Game:GetTeamTurn() == TEAM_ENEMY then
+                for i = 0, 2 do
+                    local pawn = Board:GetPawn(i)
+                    if pawn then pawn:SetPowered(true) end
+                end
+            end
+			LOG("Status Library added its hooks.")
+        end
+    )
+end
+
+local function EVENT_onModsLoaded()
+	
+	modApi:addPostStartGameHook(GenerateWeakenWeapons)					--generate the weapons Weaken replaces Vek weapons by
+	modApi:addPreLoadGameHook(GenerateWeakenWeapons)					--also do it on reload otherwise the game is not happy
+	
+	modApi:addPostStartGameHook(GenerateGloryWeapons)					--generate the weapons Glory replaces Vek weapons by
+	modApi:addPreLoadGameHook(GenerateGloryWeapons)						--also do it on reload otherwise the game is not happy
+	
+	modApi:addMissionStartHook(PrepareTables)							--create tables for all statuses so we don't have to check everywhere
+								
+	modApi:addMissionNextPhaseCreatedHook(PrepareTables)				--also do it on next phase otherwise it won't work
+	
+	-- modApi:addMissionNextPhaseCreatedHook(function()
+		-- modApi:conditionalHook(function()								--we need the conditional hook for some reason
+			-- return true and Game ~= nil and GAME ~= nil and GetCurrentMission() ~= nil
+		-- end, 
+		-- function()
+			-- ReapplyOverheal()
+		-- end)
+	-- end)			
+	modApi:addPostLoadGameHook(PrepareTables)		
+	-- modApi:addPostLoadGameHook(ReapplyOverheal)
+	-- modapiext:addResetTurnHook(ReapplyOverheal)		
+	-- modApi:addMissionEndHook(ResetOverheal)	
+	LOG("loaded status lib")
 end
 
 

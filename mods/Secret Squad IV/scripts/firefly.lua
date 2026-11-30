@@ -83,7 +83,7 @@ function meta_firefly:GetSkillEffect(p1, p2, remainingShots)
 	damage.sImageMark = MultishotLib:getImageMark(1, remainingShots, p1, target)
 	local pawn = Board:GetPawn(target)
 	damage.iGunk = 1
-	if pawn and IsGooey(pawn:GetType()) and pawn:GetTeam() == TEAM_PLAYER then damage.iDamage = 0 end
+	if pawn and IsGooey(pawn:GetType()) and pawn:GetTeam() == TEAM_PLAYER then damage.iDamage = DAMAGE_ZERO end
 	ret:AddProjectile(p1, damage, "effects/shot_firefly2", NO_DELAY)
 	ret:AddDelay(0.15)
 	if remainingShots > 1 then
