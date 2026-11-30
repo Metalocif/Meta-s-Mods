@@ -223,7 +223,7 @@ trait:add{
 	end,
 	-- pawnType = "Meta_HiveQueen",
 	icon = resourcePath.."img/combat/traits/beatofdeath.png",
-	desc_title = "Beat of Death",
+	desc_title = "Psionic Torment",
 	desc_text = "When damaged during your turn, all mechs take 1 damage.",
 }
 trait:add{
