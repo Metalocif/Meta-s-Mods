@@ -316,8 +316,7 @@ Meta_RepeatingCannon = Skill:new{
 	ZoneTargeting = ZONE_DIR,
 	ImpactSound = "/impact/dynamic/enemy_projectile",
 	Range = 1,
-	PowerCost = 0, --AE Change
-	Upgrades = 2,
+	PowerCost = 0, 
 	TwoClick = true,
 	Limited = 6,
 	Upgrades = 2,
@@ -349,7 +348,7 @@ function Meta_RepeatingCannon:IsTwoClickException(p1, p2)
 	local pawn = Board:GetPawn(p1)
 	if not pawn then return true end
 	for i = 1, pawn:GetWeaponCount() do
-		if pawn:GetWeaponBaseType(i) == "Meta_RepeatingCannon" and pawn:GetWeaponLimitedRemaining(i) == 1 then return true end
+		if pawn:GetWeaponBaseType(i) == "Meta_RepeatingCannon" and pawn:GetWeaponLimitedRemaining(i) <= 1 then return true end
 	end
 	return false
 end
@@ -378,8 +377,8 @@ function Meta_RepeatingCannon:GetSkillEffect(p1, p2)
 	local dir = GetDirection(p2-p1)
 	if GetCurrentMission() then GetCurrentMission().CrackShotCounter = GetCurrentMission().CrackShotCounter or 0 end
 	if Board:GetPawn(p2) and GetCurrentMission() then ret:AddScript("GetCurrentMission().CrackShotCounter = GetCurrentMission().CrackShotCounter + 1") end
-	local damage = SpaceDamage(curr, self.Damage, dir)
-	damage.sAnimation = pawn:IsBoosted() and "ExploArt3" or "ExploArt2"
+	local damage = SpaceDamage(p2, self.Damage, dir)
+	damage.sAnimation = user:IsBoosted() and "ExploArt3" or "ExploArt2"
 	ret:AddArtillery(p1, damage, "effects/shotup_tricrack.png", PROJ_DELAY)
 	if GetCurrentMission() then ret:AddScript("if GetCurrentMission().CrackShotCounter >= 8 then completeCrackShot() end") end
 	return ret
@@ -387,7 +386,7 @@ end
 
 function Meta_RepeatingCannon:GetFinalEffect(p1, p2, p3)
 	local ret = SkillEffect()
-	local pawn = Board:GetPawn(p1)
+	local user = Board:GetPawn(p1)
 	local dir = GetDirection(p2-p1)
 	local dir2 = GetDirection(p3-p2)
 	local dist = p2:Manhattan(p3)
@@ -396,15 +395,18 @@ function Meta_RepeatingCannon:GetFinalEffect(p1, p2, p3)
 		local curr = p2
 		if p3~=p2 then curr = p2 + DIR_VECTORS[GetDirection(p3-p2)] * i end
 		local damage = SpaceDamage(curr, self.Damage, dir)
-		damage.sAnimation = pawn:IsBoosted() and "ExploArt3" or "ExploArt2"
+		damage.sAnimation = user:IsBoosted() and "ExploArt3" or "ExploArt2"
 		ret:AddArtillery(p1, damage, "effects/shotup_tricrack.png", dir == dir2 and PROJ_DELAY or 0.15)
-		if GetCurrentMission() and Board:GetPawn(p2) then ret:AddScript("GetCurrentMission().CrackShotCounter = GetCurrentMission().CrackShotCounter + 1") end
+		if GetCurrentMission() then 
+			ret:AddScript(string.format("if Board:GetPawn(%s) then GetCurrentMission().CrackShotCounter = GetCurrentMission().CrackShotCounter + 1 end", curr:GetString()))
+		end
 	end
 	if GetCurrentMission() then ret:AddScript("if GetCurrentMission().CrackShotCounter >= 8 then completeCrackShot() end") end
 	if dist > 0 then
-		for i = 1, pawn:GetWeaponCount() do
-			if pawn:GetWeaponBaseType(i) == "Meta_RepeatingCannon" then
-				ret:AddScript(string.format("modApi:runLater(function() Board:GetPawn(%s):SetWeaponLimitedRemaining(%s, %s) end)", pawn:GetId(), i, pawn:GetWeaponLimitedRemaining(i) - (dist + 1)))
+		for i = 1, user:GetWeaponCount() do
+			if user:GetWeaponBaseType(i) == "Meta_RepeatingCannon" then
+				ret:AddScript(string.format("modApi:runLater(function() Board:GetPawn(%s):SetWeaponLimitedRemaining(%s, %s) end)", user:GetId(), i, user:GetWeaponLimitedRemaining(i) - (dist + 1)))
+				break
 			end
 		end
 	end
