@@ -154,17 +154,14 @@ function Meta_VenomousWeapon:GetTargetArea(point)
 end
 
 function Meta_VenomousWeapon:GetSkillEffect(p1, p2)
-	local ret = SkillEffect()
+	if not Board:GetPawn(p1) then return SkillEffect() end
+	local ret = _G[Board:GetPawn(p1):GetWeaponType(1)]:GetSkillEffect(p1, p2)
 	local dir = GetDirection(p2-p1)
-	if Board:GetPawn(p1) then	--otherwise we get errors on moving/death
-		if p1 ~= p2 then
-			local fx = _G[Board:GetPawn(p1):GetWeaponType(1)]:GetSkillEffect(p1, p2)
-			local target = GetProjectileEnd(p1, p2, PATH_PROJECTILE)
-			local acidDamage = SpaceDamage(target)
-			acidDamage.iAcid = 1
-			fx:AddProjectile(p1, acidDamage, "effects/shot_firefly2", NO_DELAY)
-			ret = fx
-		end
+	if Board:GetPawn(p1) and p1 ~= p2 then
+		local target = GetProjectileEnd(p1, p2, PATH_PROJECTILE)
+		local acidDamage = SpaceDamage(target)
+		acidDamage.iAcid = 1
+		ret:AddProjectile(p1, acidDamage, "effects/shot_firefly2", NO_DELAY)
 	end
 	return ret
 end
@@ -359,20 +356,20 @@ function Meta_ExcavatingWeapon:GetSkillEffect(p1, p2)
 		local new_damage_list = DamageList()
 		for i = 1, fx.q_effect:size() do
 			local curr_space_damage = fx.q_effect:index(i)
-			hitTiles[curr_space_damage.loc:GetString()] = curr_space_damage.iDamage	--key doesn't actually matter
+			hitTiles[curr_space_damage.loc:GetString()] = curr_space_damage.iDamage	--value doesn't actually matter
 			new_damage_list:push_back(curr_space_damage)
 		end
 		local rocks_damage_list = DamageList()
 		for dir = DIR_START, DIR_END do
 			local curr = p1 + DIR_VECTORS[dir]
-			if not (Board:IsBlocked(curr, PATH_GROUND) or hitTiles[curr:GetString()]) then
+			if Board:IsValid(curr) and not (Board:IsBlocked(curr, PATH_GROUND) or hitTiles[curr:GetString()]) then
 				local damage = SpaceDamage(curr)
 				damage.sPawn = "Wall"
 				rocks_damage_list:push_back(damage)
 			end
 		end
 		fx.q_effect = new_damage_list
-		fx.effect = rocks_damage_list
+		fx.effect:AppendAll(rocks_damage_list)
 		ret = fx
 	end
 	return ret
@@ -407,7 +404,7 @@ function Meta_NursingWeapon:GetSkillEffect(p1, p2)
 		for i = 1, fx.q_effect:size() do
 			local curr_space_damage = fx.q_effect:index(i)
 			local pawn = Board:GetPawn(curr_space_damage.loc)
-			if pawn and pawn:GetTeam() == Board:GetPawn(p1) and curr_space_damage.iDamage > 0 and curr_space_damage.iDamage ~= DAMAGE_ZERO then
+			if pawn and pawn:GetTeam() == Board:GetPawn(p1):GetTeam() and curr_space_damage.iDamage > 0 and curr_space_damage.iDamage ~= DAMAGE_ZERO then
 				if curr_space_damage.iDamage == DAMAGE_DEATH then 
 					curr_space_damage.iDamage = -10
 				else
@@ -449,7 +446,6 @@ function Meta_ElectrifiedWeapon:GetSkillEffect(p1, p2)	--unholy fusion of the us
 	local hash = function(point) return point.x + point.y*10 end
 	local explored = {[hash(p1)] = true}
 	local todo = {}
-	local origin = { [hash(p2)] = p1 }
 	
 	
 	if Board:GetPawn(p1) then	--otherwise we get errors on moving/death
@@ -460,7 +456,6 @@ function Meta_ElectrifiedWeapon:GetSkillEffect(p1, p2)	--unholy fusion of the us
 			new_damage_list:push_back(curr_space_damage)
 			if curr_space_damage.iDamage > 0 and curr_space_damage.iDamage ~= DAMAGE_ZERO then 
 				todo[#todo + 1] = curr_space_damage.loc
-				origin[hash(curr_space_damage.loc)] = p1
 			end
 		end
 		while #todo ~= 0 do
@@ -468,13 +463,12 @@ function Meta_ElectrifiedWeapon:GetSkillEffect(p1, p2)	--unholy fusion of the us
 			if not explored[hash(current)] then
 				explored[hash(current)] = true
 				if Board:IsPawnSpace(current) or Board:GetTerrain(current) == TERRAIN_BUILDING then
-					ret:AddAnimation(current,"Lightning_Hit")
+					fx:AddAnimation(current,"Lightning_Hit")
 					for i = DIR_START, DIR_END do
 						local neighbor = current + DIR_VECTORS[i]
 						if Board:IsPawnSpace(neighbor) or Board:GetTerrain(neighbor) == TERRAIN_BUILDING then 
 							if not explored[hash(neighbor)] then
 								todo[#todo + 1] = neighbor
-								origin[hash(neighbor)] = current
 								local damage = SpaceDamage(neighbor, 1)
 								damage.sAnimation = "Lightning_Attack_"..i
 								new_damage_list:push_back(damage)
@@ -490,68 +484,6 @@ function Meta_ElectrifiedWeapon:GetSkillEffect(p1, p2)	--unholy fusion of the us
 	return ret
 end
 
-
--- Meta_GrapplingWeapon = Skill:new{
-	-- Name="Grappling",
-	-- Description="Copies the user's other weapon, grappling first.",
-	-- Class = "Enemy",
-	-- Icon = "weapons/enemy_scarab1.png",
-	-- Projectile = "",
-	-- Explosion = "",
-	-- ImpactSound = "",
-	-- TipImage = {
-		-- Unit = Point(2,4),
-		-- Enemy = Point(2,1),
-		-- Building = Point(2,2),
-		-- Target = Point(2,1),
-		-- CustomPawn = "Jelly_Health1"
-	-- }
--- }
-
--- function Meta_GrapplingWeapon:GetTargetArea(point)
-	-- return _G[Board:GetPawn(point):GetWeaponType(1)]:GetTargetArea(point)
--- end
-
--- function Meta_GrapplingWeapon:GetSkillEffect(p1, p2)
-	-- local ret = SkillEffect()
-	
-	-- if Board:GetPawn(p1) then 
-		-- local fx = _G[Board:GetPawn(p1):GetWeaponType(1)]:GetSkillEffect(p1, p2)
-		-- if p1:Manhattan(p2) > 1 then		--checks p1 ~= p2 and we are not adjacent
-			-- local dir = GetDirection(p2-p1)
-			-- local target = p1 + DIR_VECTORS[dir]
-			-- while not Board:IsBlocked(target, PATH_PROJECTILE) and Board:IsValid(target) do
-				-- target = target + DIR_VECTORS[dir]
-			-- end
-			-- local valid = true
-		
-			-- if not Board:IsValid(target) then valid = false end
-			-- if (Board:GetPawn(target):IsGuarding() or Board:GetTerrain(target) == TERRAIN_MOUNTAIN or Board:GetTerrain(target) == TERRAIN_BUILDING) and
-			   -- (Board:GetTerrain(target - DIR_VECTORS[dir]) == TERRAIN_WATER or Board:GetTerrain(target - DIR_VECTORS[dir]) == TERRAIN_HOLE) and
-			   -- not Board:GetPawn(p1):IsFlying() then
-				-- -- if the dash would suicide, don't
-				-- valid = false
-			-- end
-			-- if (Board:GetPawn(target):IsGuarding() or Board:GetTerrain(target) == TERRAIN_MOUNTAIN or Board:GetTerrain(target) == TERRAIN_BUILDING) and 
-				-- Board:IsSmoke(target - DIR_VECTORS[dir]) and not Board:GetPawn(p1):IsIgnoreSmoke() then
-				-- -- if the dash would put pawn in smoke, don't
-				-- valid = false
-			-- end
-			-- if valid then 
-				-- fx:AddProjectile(damage,"effects/shot_grapple")
-				-- if Board:IsPawnSpace(target) and not Board:GetPawn(target):IsGuarding() then	-- If it's a pawn
-					-- fx:AddCharge(Board:GetSimplePath(target, p1 + DIR_VECTORS[direction]), FULL_DELAY)
-				-- elseif Board:IsBlocked(target, PATH_GROUND) then     --If it's an obstruction
-					-- fx:AddCharge(Board:GetSimplePath(p1, target - DIR_VECTORS[direction]), FULL_DELAY)	
-				-- end
-			-- end
-		-- end
-		-- ret = fx
-	-- end
-	-- return ret
--- end
-
-
 --helper functions to check whether a weapon modifying prefix would be valid for a given weapon
 
 function SEMovesSelf(skillName)
@@ -559,11 +491,11 @@ function SEMovesSelf(skillName)
 	local p2 = Point(4,5)
 	local skillEffect = _G[skillName]:GetSkillEffect(p1,p2)
 	for _, spaceDamage in ipairs(extract_table(skillEffect.q_effect)) do
-		if spacedamage and spaceDamage:IsMovement() and spaceDamage:GetMoveType() ~= 3 and spaceDamage:GetSource() == p1 then return true end
+		if spaceDamage and spaceDamage:IsMovement() and spaceDamage:GetMoveType() ~= 3 and spaceDamage:GetSource() == p1 then return true end
 		--MoveType of 3 is just AddMelee
 	end
 	for _, spaceDamage in ipairs(extract_table(skillEffect.effect)) do
-		if spacedamage and spaceDamage:IsMovement() and spaceDamage:GetMoveType() ~= 3 and spaceDamage:GetSource() == p1 then return true end
+		if spaceDamage and spaceDamage:IsMovement() and spaceDamage:GetMoveType() ~= 3 and spaceDamage:GetSource() == p1 then return true end
 	end
 	return false
 end
@@ -573,7 +505,7 @@ function SEPushes(skillName)
 	local p2 = Point(4,5)
 	local skillEffect = _G[skillName]:GetSkillEffect(p1,p2)
 	for _, spaceDamage in ipairs(extract_table(skillEffect.q_effect)) do
-		if spacedamage and spaceDamage.iPush ~= DIR_NONE then return true end
+		if spaceDamage and spaceDamage.iPush ~= DIR_NONE then return true end
 	end
 	return false
 end
@@ -591,7 +523,7 @@ function SEIsMirror(skillName)
 	end
 	if count <= 1 then return true end
 	for _, spaceDamage in ipairs(extract_table(skillEffect.q_effect)) do
-		if spacedamage and spacedamage.loc ~= p1 and GetDirection(spaceDamage.loc - p1) == revDir then return true end
+		if spaceDamage and spaceDamage.loc ~= p1 and GetDirection(spaceDamage.loc - p1) == revDir then return true end
 	end
 	return false
 end
@@ -601,7 +533,7 @@ function SEIsArtillery(skillName)
 	local p2 = Point(4,5)
 	local skillEffect = _G[skillName]:GetSkillEffect(p1,p2)
 	for _, spaceDamage in ipairs(extract_table(skillEffect.q_effect)) do
-		if spacedamage and spaceDamage:GetType() == 1 then return true end	--0 is no projectile displayed, 1 is artillery, 2 is projectile
+		if spaceDamage and spaceDamage:GetType() == 1 then return true end	--0 is no projectile displayed, 1 is artillery, 2 is projectile
 	end
 	return false
 end
@@ -611,7 +543,7 @@ function SECracks(skillName)
 	local p2 = Point(4,5)
 	local skillEffect = _G[skillName]:GetSkillEffect(p1,p2)
 	for _, spaceDamage in ipairs(extract_table(skillEffect.q_effect)) do
-		if spacedamage and spaceDamage.iCrack == 1 then return true end
+		if spaceDamage and spaceDamage.iCrack == 1 then return true end
 	end
 	return false
 end
@@ -621,7 +553,7 @@ function SEIsFire(skillName)
 	local p2 = Point(4,5)
 	local skillEffect = _G[skillName]:GetSkillEffect(p1,p2)
 	for _, spaceDamage in ipairs(extract_table(skillEffect.q_effect)) do
-		if spacedamage and spaceDamage.iFire == 1 then return true end
+		if spaceDamage and spaceDamage.iFire == 1 then return true end
 	end
 	return false
 end
@@ -631,7 +563,7 @@ function SEIsIce(skillName)
 	local p2 = Point(4,5)
 	local skillEffect = _G[skillName]:GetSkillEffect(p1,p2)
 	for _, spaceDamage in ipairs(extract_table(skillEffect.q_effect)) do
-		if spacedamage and spaceDamage.iFrozen == 1 then return true end
+		if spaceDamage and spaceDamage.iFrozen == 1 then return true end
 	end
 	return false
 end
@@ -681,6 +613,7 @@ end
 function Copying(isRanged)
 	local bestWeapon = ""
 	local bestWeaponTier = 0
+	local current = Pawn:GetWeaponCount() == 2 and Pawn:GetWeaponType(2) or nil
 	if Pawn:GetWeaponCount() == 2 then
 		bestWeapon = Pawn:GetWeaponType(2)
 		bestWeaponTier = GetWeaponTier(bestWeapon)
@@ -695,15 +628,15 @@ function Copying(isRanged)
 			end
 		end
 	end
-	if Pawn:GetWeaponCount() == 2 and bestWeapon ~= Pawn:GetWeaponType(2) then Pawn:RemoveWeapon(2) end
-	if bestWeapon ~= "" then Pawn:AddWeapon(bestWeapon) end
+	if bestWeapon ~= "" and bestWeapon ~= current then
+	if current then Pawn:RemoveWeapon(2) end Pawn:AddWeapon(bestWeapon) end
 	return Pawn:GetWeaponCount()
 end
 
 function GetWeaponTier(weaponType)
-	if string.sub(weaponType, 1, -2) == "1" then return 1 end
-	if string.sub(weaponType, 1, -2) == "2" then return 2 end
-	if string.sub(weaponType, 1, -2) == "B" then return 3 end
+	if string.sub(weaponType, -1) == "1" then return 1 end
+	if string.sub(weaponType, -1) == "2" then return 2 end
+	if string.sub(weaponType, -1) == "B" then return 3 end
 	return 0
 end
 
@@ -711,7 +644,7 @@ function Cannibalistic()
 	for i = DIR_START, DIR_END do
 		local curr = Pawn:GetSpace() + DIR_VECTORS[i]
 		local target = Board:GetPawn(curr)
-		if target and ((target:IsEnemy() and not target:GetTeam() == TEAM_BOTS) or (target:IsMech() and target:GetClass() == "TechnoVek")) then 
+		if target and ((target:IsEnemy() and target:GetTeam() ~= TEAM_BOTS) or (target:IsMech() and target:GetClass() == "TechnoVek")) then 
 			Board:DamageSpace(curr, 1)
 			if target:IsDead() then Board:RemovePawn(curr) end
 			Pawn:SetMaxHealth(Pawn:GetMaxHealth() + 2)
@@ -730,11 +663,6 @@ function Infectious()
 			if target:IsInfected() then Board:DamageSpace(curr, 1) else target:SetInfected(true) end
 		end
 	end
-	return 1
-end
-
-function Regenerating()
-	Board:DamageSpace(Pawn:GetSpace(), -1)
 	return 1
 end
 
@@ -776,54 +704,44 @@ function Oozing()
 	return 1
 end
 
-function SpawnWet()
-	if Pawn:GetTurnCount() <= 1 then Status.ApplyWet(Pawn:GetId()) end
-	return 1
+function SpawnWet(pawn)
+	Status.ApplyWet(pawn:GetId()) 
 end
 
-function SpawnPowder()
-	if Pawn:GetTurnCount() <= 1 then Status.ApplyPowder(Pawn:GetId()) end
-	return 1
+function SpawnPowder(pawn)
+	Status.ApplyPowder(pawn:GetId()) 
 end
 
-function SpawnGlory()
-	if Pawn:GetTurnCount() <= 1 then Status.ApplyGlory(Pawn:GetId()) end
-	return 1
+function SpawnGlory(pawn)
+	Status.ApplyGlory(pawn:GetId()) 
 end
 
-function SpawnShocked()
-	if Pawn:GetTurnCount() <= 1 then Status.ApplyShocked(Pawn:GetId()) end
-	return 1
+function SpawnReactive(pawn)
+	Status.ApplyReactive(pawn:GetId()) 
 end
 
-function SpawnReactive()
-	if Pawn:GetTurnCount() <= 1 then Status.ApplyReactive(Pawn:GetId()) end
-	return 1
+function SpawnShocked(pawn)
+	Status.ApplyShocked(pawn:GetId(), true)
 end
 
-function SpawnShocked()
-	if Pawn:GetTurnCount() <= 1 then Status.ApplyShocked(Pawn:GetId(), true) end
-	return 2	--used in combination with a SE-modifying weapon, so we want to use it instead of the pawn's normal weapon
+function SpawnDodging(pawn)
+	Status.ApplyDodge(pawn:GetId(), 1, 2, "Leap", true)
 end
 
-function SpawnDodging()
-	if Pawn:GetTurnCount() <= 1 then Status.ApplyDodge(Pawn:GetId(), 1, 2, "Leap", true) end
-	return 1
+function SpawnRepulsive(pawn)
+	Status.ApplyRepulsive(pawn:GetId(), 0) 
 end
 
-function SpawnRepulsive()
-	if Pawn:GetTurnCount() <= 1 then Status.ApplyRepulsive(Pawn:GetId(), 0) end
-	return 1
+function SpawnAmplifier(pawn)
+	Status.ApplyAmplifier(pawn:GetId(), 99) 
 end
 
-function SpawnAmplifier()
-	if Pawn:GetTurnCount() <= 1 then Status.ApplyAmplifier(Pawn:GetId(), 99) end
-	return 1
+function SpawnGuardian(pawn)
+	Status.ApplyGuardian(pawn:GetId(), 99)
 end
 
-function SpawnGuardian()
-	if Pawn:GetTurnCount() <= 1 then Status.ApplyGuardian(Pawn:GetId(), 99) end
-	return 1
+function SpawnRegen(pawn)
+	Status.ApplyRegen(pawn:GetId(), 99) 
 end
 
 -------------------------
@@ -885,7 +803,7 @@ function TyrannicalAtk1:GetSkillEffect(p1, p2)
 			Tanim2.loc = curr
 			ret:AddQueuedDamage(Tanim1)
 			ret:AddQueuedDamage(Tanim2)
-			ret:AddQueuedBounce(p2,2)
+			ret:AddQueuedBounce(curr,2)
 		end
 	end
 	return ret
@@ -898,13 +816,13 @@ end
 --effects that trigger on death
 
 function UndyingDE(pawn, point)
-	ret = SkillEffect()
-	if Board:GetTerrain(point) == TERRAIN_WATER then Pawn:SetCorpse(false) end
+	local ret = SkillEffect()
+	if Board:GetTerrain(point) == TERRAIN_WATER then pawn:SetCorpse(false) end
 	return ret
 end
 
 function RuinousDE(pawn, point)
-	ret = SkillEffect()
+	local ret = SkillEffect()
 	local damage = SpaceDamage(point)
 	damage.iCrack = 1
 	ret:AddDamage(damage)
@@ -912,7 +830,7 @@ function RuinousDE(pawn, point)
 end
 
 function PurifyingDE(pawn, point)
-	ret = SkillEffect()
+	local ret = SkillEffect()
 	for i = DIR_START, DIR_END do
 		local damage = SpaceDamage(point + DIR_VECTORS[i])
 		damage.iAcid = EFFECT_REMOVE
@@ -922,31 +840,31 @@ function PurifyingDE(pawn, point)
 end
 
 function HealingDE(pawn, point)
-	ret = SkillEffect()
+	local ret = SkillEffect()
 	for i = DIR_START, DIR_END do
 		local curr = point + DIR_VECTORS[i]
 		local damage = SpaceDamage(curr, -1)
-		local pawn = Board:GetPawn(curr)
-		if pawn and pawn:GetTeam() == TEAM_ENEMY and pawn:GetTeam() ~= TEAM_BOTS then 
-			if pawn:IsDead() then ret:AddScript(string.format("Board:GetPawn(%s):SetHealth(1)", curr:GetString())) else ret:AddDamage(damage) end
+		local victim = Board:GetPawn(curr)
+		if victim and victim:GetTeam() == TEAM_ENEMY and victim:GetTeam() ~= TEAM_BOTS then 
+			if victim:IsDead() then ret:AddScript(string.format("Board:GetPawn(%s):SetHealth(1)", curr:GetString())) else ret:AddDamage(damage) end
 		end
 	end
 	return ret
 end
 
 function SpitefulDE(pawn, point)
-	ret = SkillEffect()
+	local ret = SkillEffect()
 	local pawnTier = 1
-	if _G[Pawn:GetType()].Tier == TIER_ALPHA then pawnTier = 2 end
-	if _G[Pawn:GetType()].Tier == TIER_BOSS then pawnTier = 3 end
+	if _G[pawn:GetType()].Tier == TIER_ALPHA then pawnTier = 2 end
+	if _G[pawn:GetType()].Tier == TIER_BOSS then pawnTier = 3 end
 	local tierGraphics = tostring(pawnTier)
 	if tierGraphics == "3" then tierGraphics = "B" end
 	local tierGraphicsArt = tierGraphics
 	if tierGraphics == "1" then tierGraphics = "" end
 	for i = DIR_START, DIR_END do
 		local target = GetProjectileEnd(point, point + DIR_VECTORS[i], PATH_PROJECTILE)
-		local pawn = Board:GetPawn(target)
-		if pawn and pawn:IsMech() then ret:AddProjectile(point, SpaceDamage(target, pawnTier), "effects/shot_firefly"..tierGraphics, NO_DELAY) end
+		local victim = Board:GetPawn(target)
+		if victim and victim:IsMech() then ret:AddProjectile(point, SpaceDamage(target, pawnTier), "effects/shot_firefly"..tierGraphics, NO_DELAY) end
 		for j = 2, 8 do
 			local curr2 = point + DIR_VECTORS[i] * j
 			local pawn2 = Board:GetPawn(curr2)
@@ -957,7 +875,7 @@ function SpitefulDE(pawn, point)
 end
 
 function BroodDE(pawn, point)
-	ret = SkillEffect()
+	local ret = SkillEffect()
 	local damage = SpaceDamage(point)
 	damage.sPawn = "WebbEgg1"
 	ret:AddDamage(damage)
