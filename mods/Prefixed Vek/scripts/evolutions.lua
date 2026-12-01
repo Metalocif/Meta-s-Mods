@@ -86,7 +86,7 @@ function CreateEvolvedVek(prefix, vekType)
 	if prefix == "Splitting" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = Splitting,} end
 	if prefix == "Oozing" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = Oozing,} end
 	if prefix == "Infectious" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = Infectious,} end
-	if prefix == "Regenerating" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = Regenerating,} end
+	if prefix == "Regenerating" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, OnSpawn = SpawnRegen,} end
 	if prefix == "Wrathful" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, SkillList = { _G[vekType].SkillList[1], "Meta_WrathfulWeapon" }, Weapon = 2,} end
 	if prefix == "CopyingMelee" then _G[prefix..vekType] = _G[vekType]:new{Name = "Copying".." "..name, Prefixed = true, Portrait = portrait, GetWeapon = CopyingMelee,} end
 	if prefix == "CopyingRanged" then _G[prefix..vekType] = _G[vekType]:new{Name = "Copying".." "..name, Prefixed = true, Portrait = portrait, GetWeapon = CopyingRanged,} end
@@ -102,16 +102,16 @@ function CreateEvolvedVek(prefix, vekType)
 	if prefix == "Freezing" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, SkillList = { _G[vekType].SkillList[1], "Meta_FreezingWeapon" }, Weapon = 2, } end
 	if prefix == "Excavating" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, SkillList = { _G[vekType].SkillList[1], "Meta_ExcavatingWeapon" }, Weapon = 2, } end
 	if prefix == "Nursing" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, SkillList = { _G[vekType].SkillList[1], "Meta_NursingWeapon" }, Weapon = 2, } end
-	if prefix == "Electrified" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, SkillList = { _G[vekType].SkillList[1], "Meta_ElectrifiedWeapon" }, GetWeapon = SpawnShocked, } end
-	if prefix == "Wet" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = SpawnWet,} end
-	if prefix == "Flammable" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = SpawnPowder,} end
-	if prefix == "Blessed" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = SpawnGlory,} end
-	if prefix == "Reactive" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = SpawnReactive,} end
+	if prefix == "Electrified" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, SkillList = { _G[vekType].SkillList[1], "Meta_ElectrifiedWeapon" }, Weapon = 2, } end
+	if prefix == "Wet" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, OnSpawn = SpawnWet,} end
+	if prefix == "Flammable" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, OnSpawn = SpawnPowder,} end
+	if prefix == "Blessed" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, OnSpawn = SpawnGlory,} end
+	if prefix == "Reactive" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, OnSpawn = SpawnReactive,} end
 	if prefix == "Swarming" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, SpawnLimit = false,} end
-	if prefix == "Nimble" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = SpawnDodging,} end
-	if prefix == "Repulsive" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = SpawnRepulsive,} end
-	if prefix == "Amplifier" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = SpawnAmplifier,} end
-	if prefix == "Guardian" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, GetWeapon = SpawnGuardian,} end
+	if prefix == "Nimble" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, OnSpawn = SpawnDodging,} end
+	if prefix == "Repulsive" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, OnSpawn = SpawnRepulsive,} end
+	if prefix == "Amplifier" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, OnSpawn = SpawnAmplifier,} end
+	if prefix == "Guardian" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, OnSpawn = SpawnGuardian,} end
 	-- if prefix == "Grappling" then _G[prefix..vekType] = _G[vekType]:new{Name = prefix.." "..name, Prefixed = true, Portrait = portrait, SkillList = { _G[vekType].SkillList[1], "Meta_GrapplingWeapon" }, Weapon = 2} end
 	return false
 end
@@ -253,11 +253,23 @@ local function HOOK_PostLoadGame()
 	end
 end
 
+local HOOK_pawnTracked = function(mission, pawn)
+	modApi:conditionalHook(function()
+		return GetCurrentMission() ~= nil 
+	end, 
+	function()
+		if not pawn then return end
+		if _G[pawn:GetType()].OnSpawn ~= nil then _G[pawn:GetType()].OnSpawn(pawn) end
+	end)
+end
+
+
 local function EVENT_onModsLoaded()
 	modApi:addMissionStartHook(HOOK_MissionStart)			--add evolved Vek at start of battle
 	modApi:addVekSpawnAddedHook(HOOK_VekSpawnAdded)			--replace spawns with evolved Vek	
 	modApi:addProcessVekRetreatHook(HOOK_ProcessVekRetreat)	--iterate on surviving Vek to evolve them
 	modApi:addPostLoadGameHook(HOOK_PostLoadGame)			--regenerate entries in _G as needed by the EvolvedVeks table
+	modapiext:addPawnTrackedHook(HOOK_pawnTracked)
 end
 
 modApi.events.onModsLoaded:subscribe(EVENT_onModsLoaded)
