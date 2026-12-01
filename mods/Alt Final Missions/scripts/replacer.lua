@@ -610,8 +610,6 @@ function Meta_HiveQueenDeployTentacles:GetSkillEffect(p1, p2)
 						end
 					end]], "Meta_HiveQueenTentacle_Attacker", tile:GetString())
 			ret:AddDamage(damage)
-			--may need to add a script here to get the tentacle to fire weapon
-			--either runLater or use a giant PAWN_FACTORY script
 			spawned = spawned + 1
 			if spawned >= 2 then break end
 		end
@@ -744,6 +742,7 @@ local function EVENT_onModsLoaded()
 	end)
 	local function CapDamage(skillEffect, key)	--implement Invincible, also block fire
 		local damageLeft = mod_loader.currentModContent["Meta_AltFinalMissions"].options.Meta_HiveQueenInvincibleThreshold.value
+		if damageLeft == "Disabled" then return end
 		local foundFire = false
 		for _, fx in ipairs(extract_table(skillEffect[key])) do
 			local target = Board:GetPawn(fx.loc)
@@ -1027,13 +1026,22 @@ function Mission_Final_Cave:MissionEnd()
 		effect:AddVoice("MissionFinal_BombArmed",PAWN_ID_CEO)
 	end
 	
-	Board:LockBomb()
 	effect:AddDelay(5.5)
 	effect:AddScript("Board:StartMechTravel()")
 	
 	Board:AddEffect(effect)
-	pawn:SetInvisible(true)
-	Board:LockBomb()
+	
+	--the code below is added by the modloader to give squad medals
+	local difficulty = GetDifficulty()
+    local squad_id = GAME.additionalSquadData.squad
+    local islandsSecured = 0
+    for i = 0, 3 do
+        if RegionData["island"..i].secured then
+            islandsSecured = islandsSecured + 1
+        end
+    end
+
+    modApi.events.onGameVictory:dispatch(difficulty, islandsSecured, squad_id)
 end
 
 local function SpawnMechs(effect,zone)
@@ -1061,6 +1069,14 @@ function Mission_Final_Cave:UpdateMission()
 		Board:SetCustomTile(p1 + Point(1, 1), "crack_bottom.png")
 		Board:SetCustomTile(p1 + Point(0, 1), "crack_right.png")
 		Board:SetCustomTile(p1 + Point(1, 0), "crack_left.png")
+	end
+	
+	if Board:IsBusy() then return end
+	if not IsBomb() then
+		local effect = SkillEffect()
+		self:AddBomb(effect)
+		self.TurnLimit = self.TurnLimit + 2
+		Board:AddEffect(effect)
 	end
 end
 
