@@ -295,6 +295,8 @@ function levelUpGoo(gooId)
 		evolveInto = "meta_goo2"
 	elseif goo:GetType() == "meta_goo2" then
 		evolveInto = "meta_goo3"
+	elseif goo:GetType() == "meta_goo3" then
+		Status.HealFromGunk(gooId)
 	else
 		Status.ApplyGunk(gooId)
 		modApi:runLater(function() goo:FireWeapon(p1, 1) end)
@@ -461,7 +463,7 @@ meta_goo3 = {
 	DefaultTeam = TEAM_PLAYER,
 	ImpactMaterial = IMPACT_BLOB,	
 	Portrait = "enemy/BlobBoss",
-	OnAppliedGunk = Status.HealFromGunk,
+	OnAppliedGunk = levelUpGoo,
 }
 AddPawn("meta_goo3")  
 

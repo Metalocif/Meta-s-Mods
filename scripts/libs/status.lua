@@ -1345,17 +1345,6 @@ function Status.Count(id)
 	return count
 end
 
-function Status.HealFromGunk(id, overheal, alwaysOverheal)
-	local blob = Board:GetPawn(id)
-	if not blob then return end
-	if overheal then
-		Status.Overheal(id, 1, alwaysOverheal)
-	else
-		Board:DamageSpace(SpaceDamage(blob:GetSpace(), -1))
-	end
-	if Status.GetStatus(id, "Gunk") then Status.RemoveStatus(id, "Gunk") end
-end
-
 function Status.Overheal(id, amount, alwaysOverheal)
 	local pawn = Board:GetPawn(id)
 	local mission = GetCurrentMission()
@@ -1366,6 +1355,8 @@ function Status.Overheal(id, amount, alwaysOverheal)
 		if pawn:IsDamaged() then										--if we are healing, heal and reduce amount
 			if not alwaysOverheal then amount = amount - (pawn:GetMaxBaseHealth() - pawn:GetHealth()) end
 			Board:DamageSpace(SpaceDamage(pawn:GetSpace(), -amount))
+		else
+			modApi:runLater(function() pawn:SetHealth(pawn:GetMaxHealth()) end)
 		end
 		mission.StatusOverhealTable[id] = mission.StatusOverhealTable[id] + amount
 		
@@ -1377,6 +1368,17 @@ function Status.Overheal(id, amount, alwaysOverheal)
 	else
 		Board:DamageSpace(SpaceDamage(pawn:GetSpace(), -amount))
 	end
+end
+
+function Status.HealFromGunk(id) --, overheal, alwaysOverheal)
+	local blob = Board:GetPawn(id)
+	if not blob then return end
+	-- if overheal then
+		Status.Overheal(id, 1, true)
+	-- else
+		-- Board:DamageSpace(SpaceDamage(blob:GetSpace(), -1))
+	-- end
+	if Status.GetStatus(id, "Gunk") then Status.RemoveStatus(id, "Gunk") end
 end
 
 end
@@ -2520,9 +2522,9 @@ local function EVENT_onModsLoaded()
 		-- end)
 	-- end)			
 	modApi:addPostLoadGameHook(PrepareTables)		
-	-- modApi:addPostLoadGameHook(ReapplyOverheal)
-	-- modapiext:addResetTurnHook(ReapplyOverheal)		
-	-- modApi:addMissionEndHook(ResetOverheal)	
+	modApi:addPostLoadGameHook(ReapplyOverheal)
+	modapiext:addResetTurnHook(ReapplyOverheal)		
+	modApi:addMissionEndHook(ResetOverheal)	
 	LOG("loaded status lib")
 end
 
