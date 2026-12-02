@@ -49,7 +49,7 @@ ANIMS.StatusShatterburst = ANIMS.StatusBase:new{ Image = "libs/status/shatterbur
 ANIMS.StatusShocked = ANIMS.StatusBase:new{ Image = "libs/status/shocked.png", PosX = -5, NumFrames = 4, Time = 0.15}
 ANIMS.StatusSleep = ANIMS.StatusBase:new{ Image = "libs/status/sleep.png", PosX = -30, PosY = -20, NumFrames = 7, Time = 0.3}
 ANIMS.StatusPowder = ANIMS.StatusBase:new{ Image = "libs/status/powder.png", PosX = -5}
-ANIMS.StatusRegen = ANIMS.StatusBase:new{ Image = "libs/status/icon_regen.png"}
+ANIMS.StatusRegen = ANIMS.StatusBase:new{ Image = "libs/status/regen_icon.png"}
 ANIMS.StatusReactive = ANIMS.StatusBase:new{ Image = "libs/status/reactive.png", PosX = -7, PosY = 15}
 ANIMS.StatusRepulsive = ANIMS.StatusBase:new{ Image = "libs/status/repulsive_icon.png", PosX = -7, PosY = 15}
 ANIMS.StatusRooted = ANIMS.StatusBase:new{ Image = "libs/status/rooted_icon.png", PosX = -7, PosY = 15}
