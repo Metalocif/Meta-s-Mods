@@ -72,11 +72,7 @@ function getPodList(sector)
 	-- LOG("Decks count: "..#GAME.FirstPodDeck..", "..#GAME.SecondPodDeck)
 	-- pods[1] = CreateEffect({ weapon = "random", pilot = "random" })
 
-	-- pods[1] = CreateEffect(random_removal(GAME.FirstPodDeck))
-	-- pods[1] = CreateEffect({ cores = 1, purchase = "random"})
-	-- pods[1] = CreateEffect({ weapon = "Support_Force"})
-	pods[1] = CreateEffect({ people = 69})
-	-- pods[1] = CreateEffect({ xp = 11})
+	pods[1] = CreateEffect(random_removal(GAME.FirstPodDeck))
 	
 	for i = 2, podCount do
 		pods[i] = CreateEffect(random_removal(GAME.SecondPodDeck))
