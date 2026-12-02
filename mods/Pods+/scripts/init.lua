@@ -94,6 +94,14 @@ function mod:metadata()
 			values = { 0, 1, 2, 3, 4, 5, 6}, value = 0
 		}
 	)
+	modApi:addGenerationOption(
+		"Meta_FirstPodSixGrid",
+		"First Pod: odds for 6 grid.",
+		"Choose the odds for the first pod of an island to contain 6 grid (default: 0).",
+		{
+			values = { 0, 1, 2, 3, 4, 5, 6}, value = 0
+		}
+	)
 
 	modApi:addGenerationOption(
 		"Meta_SecondPodOneCore",
@@ -163,6 +171,14 @@ function mod:metadata()
 		"Meta_SecondPodFiveRep",
 		"Second Pod: odds for 5 reputation (invisible graphics).",
 		"Choose the odds for the second pod of an island to contain 5 reputation (default: 0). The reputation looks invisible but works fine.",
+		{
+			values = { 0, 1, 2, 3, 4, 5, 6}, value = 0
+		}
+	)
+	modApi:addGenerationOption(
+		"Meta_SecondPodSixGrid",
+		"Second Pod: odds for 6 grid.",
+		"Choose the odds for the second pod of an island to contain 6 grid (default: 0).",
 		{
 			values = { 0, 1, 2, 3, 4, 5, 6}, value = 0
 		}

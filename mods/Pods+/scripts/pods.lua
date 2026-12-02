@@ -19,6 +19,7 @@ local FirstPodCards = {
 	{ weapon = "random" }, options.Meta_FirstPodWeapon.value,
 	{ pilot = "random" }, options.Meta_FirstPodPilot.value,   	
 	{ money = 5 }, options.Meta_FirstPodFiveRep.value, 
+	{ power = 6 }, options.Meta_FirstPodSixGrid.value, 
 } 
 local SecondPodCards = {
 	{ cores = 1 }, options.Meta_SecondPodOneCore.value,
@@ -30,6 +31,7 @@ local SecondPodCards = {
 	{ weapon = "random" }, options.Meta_SecondPodWeapon.value,
 	{ pilot = "random" }, options.Meta_SecondPodPilot.value,   	
 	{ money = 5 }, options.Meta_SecondPodFiveRep.value,  
+	{ power = 6 }, options.Meta_SecondPodSixGrid.value, 
 } 
 
 local function createFirstPodDeck()
@@ -70,7 +72,12 @@ function getPodList(sector)
 	-- LOG("Decks count: "..#GAME.FirstPodDeck..", "..#GAME.SecondPodDeck)
 	-- pods[1] = CreateEffect({ weapon = "random", pilot = "random" })
 
-	pods[1] = CreateEffect(random_removal(GAME.FirstPodDeck))
+	-- pods[1] = CreateEffect(random_removal(GAME.FirstPodDeck))
+	-- pods[1] = CreateEffect({ cores = 1, purchase = "random"})
+	-- pods[1] = CreateEffect({ weapon = "Support_Force"})
+	pods[1] = CreateEffect({ people = 69})
+	-- pods[1] = CreateEffect({ xp = 11})
+	
 	for i = 2, podCount do
 		pods[i] = CreateEffect(random_removal(GAME.SecondPodDeck))
 	end

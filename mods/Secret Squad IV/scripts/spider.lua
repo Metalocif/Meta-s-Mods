@@ -1,4 +1,3 @@
-local mod = modApi:getCurrentMod()
 local path = mod_loader.mods[modApi.currentMod].resourcePath
 modApi:appendAsset("img/weapons/spider.png", path .."img/weapons/spider.png")
 modApi:appendAsset("img/weapons/spiderling.png", path .."img/weapons/spiderling.png")
@@ -55,8 +54,8 @@ end
 
 local GooeyPawns = {
 	--all my Blobs
-	"Meta_nestedgoo", "Meta_pylongoo", "Meta_shapeshifter", "Meta_sludgegoo", "Meta_spikygoo", "Meta_splittinggoo", 
-	"Meta_TitanicGooBoss",	
+	"Meta_nestedgoo", "Meta_pylongoo", "Meta_shapeshifter", "Meta_sludgegoo", "Meta_spikygoo", "Meta_splittinggoo", "Meta_lavagoo",
+	"Meta_TitanicGooBoss", "KingSlimeBoss",
 	--Omega Vek
 	"OmegaBlob2",
 	--Unitsquare's Secret squad
@@ -81,7 +80,6 @@ end
 
 function meta_spider:GetSkillEffect(p1,p2)
 	local ret = SkillEffect()
-	local boost = false
 	local damage = SpaceDamage(p2, self.Damage)
 	if Board:IsBlocked(p2, PATH_PROJECTILE) then 
 		damage.sAnimation = "SwipeClaw2" 
@@ -92,34 +90,34 @@ function meta_spider:GetSkillEffect(p1,p2)
 	if self.WebAdjacent then
 		for i = DIR_START, DIR_END do
 			local curr = p1 + DIR_VECTORS[i]
-			if not (Board:IsBlocked(curr, PATH_GROUND) or Board:IsFire(curr) or Board:GetItem(curr) ~= "" or curr == p2) then
+			if not (Board:IsBlocked(curr, PATH_GROUND) or Board:IsFire(curr) or Board:IsAcid(curr) or Board:GetItem(curr) ~= "" or curr == p2) then
 				ret:AddScript(string.format("Board:SetItem(%s, %q)", curr:GetString(), "TechnoWebItem"))
 			end
 		end
 	end
 	if p1 ~= p2 and Board:GetPawn(p1) then
-		local spawn = ""
 		if Board:GetPawn(p2) then 
-			spawn = "meta_Spiderling" 
-			if Board:IsDeadly(damage, Board:GetPawn(p1)) then damage.bKO_Effect = true end
-		end
-		if Board:GetPawn(p2) and (Status.GetStatus(Board:GetPawn(p2):GetId(), "Gunk") or IsGooey(Board:GetPawn(p2):GetType())) then boost = true end
-		ret:AddMelee(p1, damage)
-		ret:AddScript(string.format([[
-		local userID = %s;
-		local p2 = %s;
-		local spider = PAWN_FACTORY:CreatePawn(%q)
-		spider:SetBoosted(%s)
-		spider:SetOwner(userID)
-		if Board:IsTipImage() then
-			Board:AddPawn(spider, p2) 
-		else
-			modApi:runLater(function() 
-				if not Board:IsBlocked(p2, PATH_GROUND) then 
+			local boost = Status.GetStatus(Board:GetPawn(p2):GetId(), "Gunk") or IsGooey(Board:GetPawn(p2):GetType())
+			if Board:IsDeadly(damage, Board:GetPawn(p1)) then 
+				damage.bKO_Effect = true
+				damage.sScript = string.format([[
+				local userID = %s;
+				local p2 = %s;
+				local spider = PAWN_FACTORY:CreatePawn(%q)
+				spider:SetBoosted(%s)
+				spider:SetOwner(userID)
+				if Board:IsTipImage() then
 					Board:AddPawn(spider, p2) 
-				end 
-			end)
-		end]], Board:GetPawn(p1):GetId(), p2:GetString(), spawn, tostring(boost)))
+				else
+					modApi:runLater(function() 
+						if not Board:IsBlocked(p2, PATH_GROUND) then 
+							Board:AddPawn(spider, p2) 
+						end 
+					end)
+				end]], Board:GetPawn(p1):GetId(), p2:GetString(), "meta_Spiderling" , tostring(boost))
+			end
+		end
+		ret:AddMelee(p1, damage)
 	end
 	return ret	
 end
@@ -131,7 +129,7 @@ TechnoWebItem = { Image = "effects/technospiderwebitem.png", Damage = webdamage,
 Location["effects/technospiderwebitem.png"] = Point(-20,0)
 
 BoardEvents.onItemRemoved:subscribe(function(loc, removed_item)
-	ret = SkillEffect()
+	local ret = SkillEffect()
 	local achievementCounter = 0
     if removed_item == "TechnoWebItem" then
         local pawn = Board:GetPawn(loc)
@@ -158,9 +156,9 @@ end)
 
 
 function SpiderEggHatch(id)
-	local unit = PAWN_FACTORY:CreatePawn("meta_Spiderling")
-	local p1 = Board:GetPawn(id):GetSpace()
-	if Board:GetPawn(p1) then 
+	if Board:GetPawn(id) then 
+		local unit = PAWN_FACTORY:CreatePawn("meta_Spiderling")
+		local p1 = Board:GetPawn(id):GetSpace()
 		local wasFrozen = Board:GetPawn(p1):IsFrozen()
 		unit:SetOwner(Board:GetPawn(p1):GetOwner())
 		Board:GetPawn(p1):Kill(false) 
@@ -204,7 +202,7 @@ function meta_Hatch1:GetTargetScore(p)
 end
 
 function meta_Hatch1:GetTargetArea(p)
-	ret = PointList()
+	local ret = PointList()
 	ret:push_back(p)
 	return ret
 end

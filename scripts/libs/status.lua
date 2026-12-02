@@ -374,7 +374,7 @@ mt.__newindex = function(SpaceDamageInstance, key, value)
 		if value and value ~= STATUS_REMOVE then
 			if Status.GetStatus(id, "Wet") then
 				SpaceDamageInstance.sImageMark = "libs/status/wet_icon_remove.png"
-				SpaceDamageInstance.sScript = string.format("Status.RemoveStatus(%q, %s)", "Wet", id)
+				SpaceDamageInstance.sScript = string.format("Status.RemoveStatus(%s, %q)", id, "Wet")
 				return oldNewIndex(SpaceDamageInstance, key, 0)
 			elseif pawn:IsFire() then
 				if SpaceDamageInstance.iDamage ~= DAMAGE_DEATH then
@@ -1252,6 +1252,7 @@ function Status.RemoveStatus(id, status)
 	if not pawn then return end
 	local mission = GetCurrentMission()
 	if not mission then return end
+	if status == "" or not status then return end
 	mission[status.."Table"] = mission[status.."Table"] or {}
 	if not mission[status.."Table"][id] then return end
 	if status == "Rooted" then 
