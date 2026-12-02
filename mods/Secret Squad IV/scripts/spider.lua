@@ -91,7 +91,11 @@ function meta_spider:GetSkillEffect(p1,p2)
 		for i = DIR_START, DIR_END do
 			local curr = p1 + DIR_VECTORS[i]
 			if not (Board:IsBlocked(curr, PATH_GROUND) or Board:IsFire(curr) or Board:IsAcid(curr) or Board:GetItem(curr) ~= "" or curr == p2) then
-				ret:AddScript(string.format("Board:SetItem(%s, %q)", curr:GetString(), "TechnoWebItem"))
+				-- ret:AddScript(string.format("Board:SetItem(%s, %q)", curr:GetString(), "TechnoWebItem"))
+				local webDamage = SpaceDamage(curr)
+				webDamage.sItem = "TechnoWebItem"
+				webDamage.sImageMark = "effects/technospiderwebitem.png"
+				ret:AddDamage(webDamage)
 			end
 		end
 	end
