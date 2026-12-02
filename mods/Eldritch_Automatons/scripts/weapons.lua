@@ -383,9 +383,9 @@ function Meta_EldritchInsanity:GetSkillEffect(p1, p2)
 		for _, i in ipairs(extract_table(enemies)) do
 			local pawn = Board:GetPawn(i)
 			if pawn:GetQueuedTarget()~=Point(-1,-1) then
-				local deleteWebs = SpaceDamage(pawn:GetSpace(), 0, DIR_FLIP)
-				deleteWebs.bHide = true
-				ret:AddDamage(deleteWebs)
+				-- local deleteWebs = SpaceDamage(pawn:GetSpace(), 0, DIR_FLIP)
+				-- deleteWebs.bHide = true
+				-- ret:AddDamage(deleteWebs)
 				
 				local targetArea = extract_table(_G[pawn:GetQueuedWeapon()]:GetTargetArea(pawn:GetSpace()))
 				local targetAreaPick = (i + Game:GetTurnCount()) % #targetArea + 1
@@ -463,9 +463,9 @@ function Meta_EldritchInsanity:GetFinalEffect(p1, p2, p3)
 		mark.sImageMark = "combat/"..arrows[dir2+1]
 		ret:AddDamage(mark)
 	end
-	local deleteWebs = SpaceDamage(p2, 0, DIR_FLIP)
-	deleteWebs.bHide = true
-	ret:AddDamage(deleteWebs)
+	-- local deleteWebs = SpaceDamage(p2, 0, DIR_FLIP)
+	-- deleteWebs.bHide = true
+	-- ret:AddDamage(deleteWebs)
 	ret:AddScript(string.format("Board:GetPawn(%s):FireWeapon(%s, Board:GetPawn(%s):GetQueuedWeaponId())", pawn:GetId(), p3:GetString(), pawn:GetId()))
 	--induce insanity
 	for i = DIR_START, DIR_END do
@@ -483,8 +483,6 @@ function Meta_EldritchInsanity:GetFinalEffect(p1, p2, p3)
 	if achievementCounter >= 2 then ret:AddScript("completeTogetherInMadness()") end
 	return ret
 end	
-
-
 
 Meta_EldritchInsanity_A = Meta_EldritchInsanity:new{UpgradeDescription = "Can target units up to 3 tiles away.",Range=3}
 Meta_EldritchInsanity_B = Meta_EldritchInsanity:new{UpgradeDescription = "Once per turn, can self-target to boost adjacent Vek and apply Insanity to self and adjacent pilots.",Madness=true,}
