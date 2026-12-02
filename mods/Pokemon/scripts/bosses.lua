@@ -1690,19 +1690,23 @@ function Poke_ShadowForceBoss:GetSkillEffect(p1, p2)
 	-- ret:AddScript("GetCurrentMission().ShadowForceTarget = "..p2:GetString())
 	
 	if mission then mission.ShadowForceTarget = p2 end
-	ret:AddScript(string.format("Board:GetPawn(%s):SetSpace(Point(-1,-1))", p1:GetString()))
+	
 	-- local target = GetCurrentMission().ShadowForceTarget or p2
 	ret:AddQueuedDamage(SpaceDamage(p2, DAMAGE_DEATH))
+	ret:AddScript(string.format("CustomAnim:add(%s, %q)", p2:GetString(), "QueuedShot"))
 	-- weaponPreview:AddDamage(SpaceDamage(p2, DAMAGE_DEATH))
 	for i = DIR_START, DIR_END do
 		local curr = p2 + DIR_VECTORS[i]
 		ret:AddQueuedDamage(SpaceDamage(curr, DAMAGE_DEATH))
+		ret:AddScript(string.format("CustomAnim:add(%s, %q)", curr:GetString(), "QueuedShot"))
 		-- weaponPreview:AddDamage(SpaceDamage(curr, DAMAGE_DEATH))
 	end
 	
 	-- ret:AddQueuedScript(string.format("Board:GetPawn(%s):SetSpace(%s)", GetCurrentMission().Target, GetCurrentMission().ShadowForceTarget:GetString()))
 	-- ret:AddQueuedScript(string.format("Board:GetPawn(%s):RemoveWeapon(1)", p1:GetString()))
 	-- ret:AddQueuedScript(string.format("Board:GetPawn(%s):AddWeapon(%q)", p1:GetString(), self.NextWeapon))
+	
+	ret:AddScript(string.format("Board:GetPawn(%s):SetSpace(Point(-1,-1))", p1:GetString()))
 	return ret
 end
 
