@@ -80,7 +80,7 @@ function meta_firefly:GetSkillEffect(p1, p2, remainingShots)
 	
 	local damage = SpaceDamage(target, self.Damage, direction)
 	damage.sAnimation = "ExploFirefly2"
-	damage.sImageMark = MultishotLib:getImageMark(1, remainingShots, p1, target)
+	damage.sImageMark = MultishotLib:getImageMark(self.Damage, remainingShots, p1, target)
 	local pawn = Board:GetPawn(target)
 	damage.iGunk = 1
 	if pawn and IsGooey(pawn:GetType()) and pawn:GetTeam() == TEAM_PLAYER then damage.iDamage = DAMAGE_ZERO end
