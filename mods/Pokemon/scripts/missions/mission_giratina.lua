@@ -38,7 +38,6 @@ function Mission_Poke_Giratina:StartMission()
 	end
 end
 
-
 function Mission_Poke_Giratina:NextTurn()
 	local totalHP = 0
 	for i = 0, 2 do
