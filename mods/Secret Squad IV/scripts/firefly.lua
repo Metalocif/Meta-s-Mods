@@ -4,6 +4,14 @@ local saveData = require(mod_loader.mods.meta_mods.scriptPath.."libs/saveData")
 modApi:appendAsset("img/weapons/firefly.png", path .."img/weapons/firefly.png")
 modApi:appendAsset("img/achievements/PerfectlyUltimateGreatFirefly.png", path .."img/achievements/PerfectlyUltimateGreatFirefly.png")
 
+local colors = {"white", "yellow", "green", "pink"}
+for _, color in ipairs(colors) do
+	for damage = 2, 3 do
+		modApi:appendAsset("img/effects/"..color..damage.."gunk.png", path .."img/effects/"..color..damage.."gunk.png")
+		Location["effects/"..color..damage.."gunk.png"] = Point(1,10)
+	end
+end
+
 meta_firefly=TankDefault:new{
 	Name="Spitting Thorax",
 	Class="TechnoVek",
@@ -80,9 +88,25 @@ function meta_firefly:GetSkillEffect(p1, p2, remainingShots)
 	
 	local damage = SpaceDamage(target, self.Damage, direction)
 	damage.sAnimation = "ExploFirefly2"
-	damage.sImageMark = MultishotLib:getImageMark(self.Damage, remainingShots, p1, target)
 	local pawn = Board:GetPawn(target)
 	damage.iGunk = 1
+	--Status Lib assigns a value to sImageMark automatically, does not cohabitate with Multishot
+	--So if we need both, write multishot logic in here
+	if self.Shots > 1 then 
+		local isArmor = pawn:IsArmor()
+		local isAcid = pawn:IsAcid()
+		local isBoosted = Board:GetPawn(p1) and Board:GetPawn(p1):IsBoosted()
+		local color = "yellow"
+		if isBoosted then
+			color = "pink"
+		elseif isAcid then
+			color = "green"
+		elseif isArmor then
+			color = "white"
+		end
+		damage.sImageMark = "effects/"..color..self.Shots.."gunk.png"
+	end
+	
 	if pawn and IsGooey(pawn:GetType()) and pawn:GetTeam() == TEAM_PLAYER then damage.iDamage = DAMAGE_ZERO end
 	ret:AddProjectile(p1, damage, "effects/shot_firefly2", NO_DELAY)
 	ret:AddDelay(0.15)
