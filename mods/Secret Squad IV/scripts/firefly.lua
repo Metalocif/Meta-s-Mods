@@ -47,8 +47,8 @@ end
 
 local GooeyPawns = {
 	--all my Blobs
-	"Meta_nestedgoo", "Meta_pylongoo", "Meta_shapeshifter", "Meta_sludgegoo", "Meta_spikygoo", "Meta_splittinggoo", 
-	"Meta_TitanicGooBoss",	
+	"Meta_nestedgoo", "Meta_pylongoo", "Meta_shapeshifter", "Meta_sludgegoo", "Meta_spikygoo", "Meta_splittinggoo", "Meta_lavagoo",
+	"Meta_TitanicGooBoss", "KingSlimeBoss",
 	--Omega Vek
 	"OmegaBlob2",
 	--Unitsquare's Secret squad
