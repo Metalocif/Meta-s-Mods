@@ -93,8 +93,8 @@ function meta_firefly:GetSkillEffect(p1, p2, remainingShots)
 	--Status Lib assigns a value to sImageMark automatically, does not cohabitate with Multishot
 	--So if we need both, write multishot logic in here
 	if self.Shots > 1 then 
-		local isArmor = pawn:IsArmor()
-		local isAcid = pawn:IsAcid()
+		local isArmor = pawn and pawn:IsArmor()
+		local isAcid = pawn and pawn:IsAcid()
 		local isBoosted = Board:GetPawn(p1) and Board:GetPawn(p1):IsBoosted()
 		local color = "yellow"
 		if isBoosted then
