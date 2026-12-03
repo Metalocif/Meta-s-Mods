@@ -297,6 +297,7 @@ function levelUpGoo(gooId)
 		evolveInto = "meta_goo3"
 	elseif goo:GetType() == "meta_goo3" then
 		Status.HealFromGunk(gooId)
+		return
 	else
 		Status.ApplyGunk(gooId)
 		modApi:runLater(function() goo:FireWeapon(p1, 1) end)
