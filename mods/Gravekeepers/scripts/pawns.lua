@@ -5,9 +5,9 @@ local a=ANIMS
 a.mech_banshee =a.MechUnit:new{Image="units/player/banshee_ns.png", PosX = -22, PosY = 4}
 a.mech_bansheea = a.MechUnit:new{Image="units/player/banshee_a.png",  PosX = -20, PosY = 4, NumFrames = 4, Time = 0.3 }
 a.mech_banshee_chargeup = a.mech_bansheea:new{Image="units/player/banshee_chargeup.png", NumFrames = 12, Time = 0.1 }
-a.mech_bansheew = a.mech_bansheea:new{Image="units/player/banshee_w.png"}
-a.mech_banshee_broken = a.mech_bansheea:new{Image="units/player/banshee_broken.png"}
-a.mech_bansheew_broken = a.mech_bansheea:new{Image="units/player/banshee_w_broken.png"}
+a.mech_bansheew = a.mech_bansheea:new{Image="units/player/banshee_w.png", NumFrames=1}
+a.mech_banshee_broken = a.mech_bansheea:new{Image="units/player/banshee_broken.png", NumFrames=1}
+a.mech_bansheew_broken = a.mech_bansheea:new{Image="units/player/banshee_w_broken.png", NumFrames=1}
 a.mech_banshee_ns = a.MechIcon:new{Image="units/player/banshee_ns.png"}
 a.mech_banshee_fadein = a.mech_bansheea:new{Image="units/player/banshee_fade.png", NumFrames = 4, Time = 0.05, Frames = {3,2,1,0}}
 a.mech_banshee_fadeout = a.mech_bansheea:new{Image="units/player/banshee_fade.png", NumFrames = 4, Time = 0.05}
@@ -21,9 +21,9 @@ a.mech_wraith_fadeout = a.mech_wraitha:new{Image="units/player/wraith_fade.png",
 
 a.mech_reaper = a.MechUnit:new{Image="units/player/reaper_ns.png", PosX = -10, PosY = -1}
 a.mech_reapera = a.MechUnit:new{Image="units/player/reaper_a.png", PosX = -20, PosY = -5, NumFrames = 4, Time = 0.3 }
-a.mech_reaperw = a.mech_reapera:new{Image="units/player/reaper_w.png", }
-a.mech_reaper_broken = a.mech_reapera:new{Image="units/player/reaper_broken.png"}
-a.mech_reaperw_broken = a.mech_reapera:new{Image="units/player/reaper_w_broken.png"}
+a.mech_reaperw = a.mech_reapera:new{Image="units/player/reaper_w.png", NumFrames=1}
+a.mech_reaper_broken = a.mech_reapera:new{Image="units/player/reaper_broken.png", NumFrames=1}
+a.mech_reaperw_broken = a.mech_reapera:new{Image="units/player/reaper_w_broken.png", NumFrames=1}
 a.mech_reaper_ns = a.MechIcon:new{Image="units/player/reaper_ns.png"}
 a.mech_reaper_fadein = a.mech_reapera:new{Image="units/player/reaper_fade.png", NumFrames = 4, Time = 0.05, Frames = {3,2,1,0}}
 a.mech_reaper_fadeout = a.mech_reapera:new{Image="units/player/reaper_fade.png", NumFrames = 4, Time = 0.05}
