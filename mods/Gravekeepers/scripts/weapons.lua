@@ -166,7 +166,7 @@ function Gravekeepers_Wraith:GetTargetArea(point)
 			local curr = point + DIR_VECTORS[dir] * k
 
 			if not Board:IsValid(curr) then break end
-			if (Board:GetTerrain(point) == TERRAIN_MOUNTAIN or Board:IsBuilding(point)) and not self.PassSolid then break end
+			if (Board:GetTerrain(curr) == TERRAIN_MOUNTAIN or Board:IsBuilding(curr)) and not self.PassSolid then break end
 			if not Board:IsBlocked(curr, profile) then ret:push_back(curr) end
 		end
 	end
