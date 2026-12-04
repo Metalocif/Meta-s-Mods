@@ -24,7 +24,7 @@ Gravekeepers_Banshee = Skill:new{
 	UpgradeCost = { 2, 2 },
 	UpgradeList = { "Pierce", "Push" },
 	ZoneTargeting = ZONE_DIR,
-	PushFriendly = true,  -- pushed (but never damaged) so the whole line shifts together
+	PushFriendly = true, 
 
 	TipImage = {
 		Unit = Point(2,4),
@@ -45,8 +45,6 @@ function Gravekeepers_Banshee:IsFriendly(point)
 	return Board:IsPawnSpace(point) and Board:GetPawnTeam(point) == TEAM_PLAYER
 end
 
--- Every tile the beam reaches, nearest first. Without Pierce the line
--- ends on (and includes) the first mountain/building.
 function Gravekeepers_Banshee:GetBeamLine(p1, dir)
 	local line = {}
 	local curr = p1 + DIR_VECTORS[dir]
@@ -84,7 +82,6 @@ function Gravekeepers_Banshee:GetSkillEffect(p1, p2)
 		ret:AddDelay(1.2)
 		ret:AddScript(string.format("Board:GetPawn(%s):SetCustomAnim(%q)", user:GetId(), "mech_bansheea"))
 	end
-	-- Beam visual: runs to the blocker, or off the edge of the board
 	local last = line[#line]
 	local beamEnd = last
 	if self.Pierce or not self:IsBlocker(last) then
@@ -96,8 +93,6 @@ function Gravekeepers_Banshee:GetSkillEffect(p1, p2)
 
 	for i = first, final, step do
 		local curr = line[i]
-
-		-- Buildings are friendly: never damaged, nothing to push
 		if not Board:IsBuilding(curr) then
 			local friendly = self:IsFriendly(curr)
 			local pushes = self.Push and (self.PushFriendly or not friendly)
@@ -140,7 +135,7 @@ Gravekeepers_Banshee_AB = Gravekeepers_Banshee_B:new{
 
 Gravekeepers_Wraith = Skill:new{
 	Name = "Ghastly Rush",
-	Description = "Dash any distance in a line. Pushes the tile behind its starting position. Applies A.C.I.D. on units the user passes through.",
+	Description = "Dash any distance in a line. Pushes the tile behind the starting position. Applies A.C.I.D. on units the user passes through.",
 	Class = "Science",
 	Icon = "weapons/Wraith.png",
 	LaunchSound = "/weapons/charge",
@@ -343,15 +338,8 @@ Gravekeepers_Reaper_A = Gravekeepers_Reaper:new{
 		Target = Point(2,1),
 	}
 }
-
-Gravekeepers_Reaper_B = Gravekeepers_Reaper:new{
-	UpgradeDescription = "Deals 2 more damage against distant targets.",
-	Damage = 4,
-}
-
-Gravekeepers_Reaper_AB = Gravekeepers_Reaper_A:new{
-	Damage = 4,
-}
+Gravekeepers_Reaper_B = Gravekeepers_Reaper:new{UpgradeDescription = "Deals 2 more damage against distant targets.",Damage = 4,}
+Gravekeepers_Reaper_AB = Gravekeepers_Reaper_A:new{ Damage = 4,}
 
 
 Gravekeepers_Passive=PassiveSkill:new{
