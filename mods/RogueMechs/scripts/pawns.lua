@@ -609,7 +609,7 @@ AddPawn("RMMechCharge3")
 
 RMMechGuard0 = Pawn:new
 {
-	Name = "Rogue Guard Mech",
+	Name = "Rogue Aegis Mech",
 	Class = "Enemy", Portrait = "enemy/pilot",
 	Health = 3,
 	MoveSpeed = 4,
@@ -625,7 +625,7 @@ RMMechGuard0 = Pawn:new
 AddPawn("RMMechGuard0")
 RMMechGuard1 = RMMechGuard0:new
 {
-	Name = "Rogue Guard Mech",
+	Name = "Rogue Aegis Mech",
 	Class = "Enemy", Portrait = "enemy/pilot",
 	Health = 5,
 	MoveSpeed = 5,
@@ -641,7 +641,7 @@ RMMechGuard1 = RMMechGuard0:new
 AddPawn("RMMechGuard1")
 RMMechGuard2 = RMMechGuard0:new
 {
-	Name = "Rogue Guard Mech",
+	Name = "Rogue Aegis Mech",
 	Class = "Enemy", Portrait = "enemy/pilot",
 	Health = 5,
 	MoveSpeed = 5,
@@ -657,7 +657,7 @@ RMMechGuard2 = RMMechGuard0:new
 AddPawn("RMMechGuard2")
 RMMechGuard3 = RMMechGuard0:new
 {
-	Name = "Rogue Guard Mech",
+	Name = "Rogue Aegis Mech",
 	Class = "Enemy", Portrait = "enemy/pilot",
 	Health = 5,
 	MoveSpeed = 5,
