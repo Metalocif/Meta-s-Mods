@@ -160,6 +160,7 @@ Location["libs/status/tough_icon.png"] = Point(-5,0)
 Location["libs/status/tough_icon_remove.png"] = Point(-5,0)
 
 Location["libs/status/toxin_icon.png"] = Point(-5,0)
+Location["libs/status/toxin_icon_trigger.png"] = Point(-5,0)
 Location["libs/status/toxin_icon_remove.png"] = Point(-5,0)
 
 Location["libs/status/weaken_icon.png"] = Point(-5,0)
@@ -167,6 +168,30 @@ Location["libs/status/weaken_icon_remove.png"] = Point(-5,0)
 
 Location["libs/status/wet_icon.png"] = Point(-5,0)
 Location["libs/status/wet_icon_remove.png"] = Point(-5,0)
+
+Emitter_ToxinSpread_0 = Emitter:new{
+	image = "libs/status/toxinbubble.png",
+	variance = 0,
+	variance_x = 5,
+	variance_y = 5,
+	timer = 0.5,
+	x = 0, y = 3,
+	angle = 330,
+	rot_speed = 0,
+	angle_variance = 7,
+	lifespan = 0.4,
+	birth_rate = 0.005,
+	speed = 3,
+	seed = 4,
+	min_alpha = 0.6,
+	max_alpha = 0.7,
+	gravity = false,
+	random_rot = true,
+	layer = LAYER_FRONT,
+}
+Emitter_ToxinSpread_1 = Emitter_ToxinSpread_0:new{ angle = 30, x = 0, y = 3,}
+Emitter_ToxinSpread_2 = Emitter_ToxinSpread_0:new{ angle = 150, x = 0, y = 3,}
+Emitter_ToxinSpread_3 = Emitter_ToxinSpread_0:new{ angle = 210, x = 0, y = 3,}
 
 
 STATUS_REMOVE = 1067
@@ -501,9 +526,9 @@ mt.__newindex = function(SpaceDamageInstance, key, value)
 		end
         return
 	elseif key == "iRepulsive" then
-        if value == 1 and value ~= STATUS_REMOVE then
+        if value and value ~= STATUS_REMOVE then
 			SpaceDamageInstance.sImageMark = "libs/status/repulsive_icon.png"
-			SpaceDamageInstance.sScript = string.format("Status.ApplyRepulsive(%s)", id)
+			SpaceDamageInstance.sScript = string.format("Status.ApplyRepulsive(%s, %s)", id, value)
 		else
 			SpaceDamageInstance.sImageMark = "libs/status/repulsive_icon_remove.png"
 			SpaceDamageInstance.sScript = string.format("Status.RemoveStatus(%s, %q)", id, "Repulsive")
@@ -574,7 +599,7 @@ mt.__newindex = function(SpaceDamageInstance, key, value)
 		end
         return
     elseif key == "iToxin" then
-        if value == 1 and not pawn:IsAcid() then
+        if value == 1 and Status.CanApplyToxin(id) then
 			SpaceDamageInstance.sImageMark = "libs/status/toxin_icon.png"
 			SpaceDamageInstance.sScript = string.format("Status.ApplyToxin(%s)", id)
 		else
@@ -996,13 +1021,11 @@ end
 function Status.ApplyPowder(id)
 	local pawn, point
 	if type(id) == "number" then
-		LOG("powdering a pawn")
 		pawn = Board:GetPawn(id)
 	else
 		point = Point(tonumber(string.sub(id, 1, 1)), tonumber(string.sub(id, -1)))
-		LOG("powdering a point:"..point:GetString())
 	end
-	if not (pawn or point) then LOG("no powder") return end
+	if not (pawn or point) then return end
 	local mission = GetCurrentMission()
 	if not mission then return end
 	
@@ -1076,7 +1099,7 @@ function Status.ApplyShocked(id, doFirstFlip)
 	if Status.GetStatus(id, "Shocked") or Status.GetStatus(id, "Wet") then 
 		if pawn:GetTeam() == TEAM_ENEMY then
 			pawn:ClearQueued()
-		elseif pawn:GetTeam() == TEAM_PLAYER then
+		elseif pawn:GetTeam() == TEAM_PLAYER and not Status.IsImmuneTo(pawn, "Sleep") then
 			Status.ApplySleep(id, 1)
 			Status.RemoveStatus(id, "Shocked")
 		end
@@ -1159,14 +1182,43 @@ function Status.ApplyTough(id, value)
 	CustomAnim:add(id, "StatusTough")
 end
 
-function Status.ApplyToxin(id)
+function Status.CanApplyToxin(id)
 	local pawn = Board:GetPawn(id)
-	if not pawn then return end
+	if not pawn then return false end
 	local mission = GetCurrentMission()
-	if not mission then return end
-	if Status.IsImmuneTo(pawn, "Toxin") then return end
-	mission.ToxinTable[id] = true
-	CustomAnim:add(id, "StatusToxin")
+	if not mission then return false end
+	if Status.IsImmuneTo(pawn, "Toxin") then return false end
+	if pawn:IsAcid() and not IsPassiveSkill("Meta_Passive_SuperToxin_A") then return false end
+	return true
+end	
+
+function Status.ApplyToxin(id)
+	if Status.CanApplyToxin(id) then
+		GetCurrentMission().ToxinTable[id] = true
+		CustomAnim:add(id, "StatusToxin")
+	end
+end
+
+function Status.TriggerToxin(id, point)
+	point = point or (Board:GetPawn(id) and Board:GetPawn(id):GetSpace())
+	if not point then return end
+	local pawn = Board:GetPawn(point)
+	local fx = SkillEffect()
+	for i = DIR_START, DIR_END do
+		local curr = point + DIR_VECTORS[i]
+		fx:AddEmitter(curr, "Emitter_ToxinSpread_"..i)
+		if Board:GetPawn(curr) then
+			local tox = SpaceDamage(curr)
+			tox.iToxin = 1
+			fx:AddDamage(tox)
+		end
+	end
+	if pawn then 
+		local missingHP = pawn:GetMaxHealth() - pawn:GetHealth()
+		pawn:SetHealth(pawn:GetHealth() - missingHP)
+		Status.RemoveStatus(pawn:GetId(), "Toxin")
+	end
+	Board:AddEffect(fx)
 end
 
 function Status.ApplyWeaken(id, amount, recoverPerTurn, recoverOnDamage)
@@ -1633,33 +1685,27 @@ local function DoTurnStartStatus(mission, wasResetTurn)					--this is for status
 				end
 			end
 		end)
-	elseif Game:GetTeamTurn() == TEAM_ENEMY then										--do toxin check to propagate it		
+	elseif Game:GetTeamTurn() == TEAM_ENEMY then										--do toxin check to propagate it
 		for id, _ in pairs(mission.ToxinTable) do
 			local pawn = Board:GetPawn(id)
-			if (not pawn) or pawn:IsDead() then
+			if not pawn then
 				mission.ToxinTable[id] = nil
+			elseif pawn:IsDead() then
+				Status.RemoveStatus(id, "Toxin")
 			elseif pawn:IsDamaged() then
-				local damage = SpaceDamage(pawn:GetSpace(), pawn:GetMaxHealth() - pawn:GetHealth())
-				if Board:IsDeadly(damage, pawn) then
-					Board:Ping(pawn:GetSpace(), GL_Color(100, 200, 100))
-					Board:AddAlert(pawn:GetSpace(), "Toxin Damage")
+				local missingHP = pawn:GetMaxHealth() - pawn:GetHealth()
+				Board:Ping(pawn:GetSpace(), GL_Color(100, 200, 100))
+				Board:AddAlert(pawn:GetSpace(), "Toxin Damage")
+				if pawn:GetHealth() <= missingHP then
 					CustomAnim:rem(id, "StatusToxin")				--anim disappears after Vek emerge otherwise, which looks weird
-					for i = DIR_START, DIR_END do
-						local curr = pawn:GetSpace() + DIR_VECTORS[i]
-						local spreadTo = Board:GetPawn(curr)
-						if spreadTo then 
-							modApi:runLater(function() Status.ApplyToxin(spreadTo:GetId()) end)
-						end
-						
-					end
+					modApi:runLater(function() Status.TriggerToxin(pawn:GetId()) end)
 				else
+					pawn:SetHealth(pawn:GetHealth() - missingHP)
 					Status.RemoveStatus(id, "Toxin")
 				end
-				Board:DamageSpace(damage)
 			end
-		end
-	elseif Game:GetTeamTurn() == TEAM_ENEMY then --do doom check after toxin so toxin spreads		
-		for id, _ in pairs(mission.DoomTable) do
+		end	
+		for id, _ in pairs(mission.DoomTable) do							--doom after toxin so toxin can propagate
 			local pawn = Board:GetPawn(id)
 			if (not pawn) or pawn:IsDead() then
 				mission.DoomTable[id] = nil
@@ -1905,7 +1951,7 @@ local function InstallStatusHooks()
 				Board:DamageSpace(damage)
 			end
 		end
-		Status.RemoveStatus(id, "Toxin")
+		if not Status.CanApplyToxin(id) then Status.RemoveStatus(id, "Toxin") end
 	end)
 	modapiext:addPawnIsFrozenHook(function(mission, pawn, isFrozen)		--shatterburst, remove chill
 		if not (mission and pawn and isFrozen) then return end
@@ -2472,13 +2518,11 @@ end
 local function PrepareTables()
     modApi:conditionalHook(
         function()
-			LOG("no")
             return Game ~= nil and GAME ~= nil and GetCurrentMission() ~= nil
         end,
         function()
             local mission = GetCurrentMission()
             if mission == nil then return end
-			LOG("  reading status.list")
             local tablesList = Status.List()
 
             for i = 1, #tablesList do
@@ -2524,6 +2568,7 @@ local function EVENT_onModsLoaded()
 	-- end)			
 	modApi:addPostLoadGameHook(PrepareTables)		
 	modApi:addPostLoadGameHook(ReapplyOverheal)
+	modapiext:addResetTurnHook(function() statusHooksInstalled = false PrepareTables() end)		
 	modapiext:addResetTurnHook(ReapplyOverheal)		
 	modApi:addMissionEndHook(ResetOverheal)	
 	LOG("loaded status lib")
