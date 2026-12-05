@@ -399,7 +399,7 @@ end
 RMMechGuardAtk2 = RMMechGuardAtk1:new{  
 	Class = "Enemy",
 	Name = "Spartan Shield",
-	Description = "Bash the enemy, flipping its attack direction.",
+	Description = "Bash the enemy, flipping its attack direction and shielding the user.",
 	Icon = "weapons/prime_punchmech.png",
 	Rarity = 3,
 	Explosion = "",
