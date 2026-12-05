@@ -344,7 +344,7 @@ AddPawn("OmegaDNT_Thunderbug2")
 
 local HOOK_pawnTracked = function(mission, pawn)
 	modApi:conditionalHook(function()
-		return GetCurrentMission() ~= nil 
+		return GetCurrentMission() ~= nil and Game ~= nil and GAME ~= nil and GetCurrentMission().ToughTable ~= nil
 	end, 
 	function()
 		if not pawn then return end
