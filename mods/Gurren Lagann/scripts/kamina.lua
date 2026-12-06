@@ -84,7 +84,7 @@ function this:init(mod)
 					ret:AddScript(string.format("Board:GetPawn(%s):SetSpace(Point(-1, -1))", user:GetId()))
 					local endDamage = SpaceDamage(p2 ,DAMAGE_DEATH)
 					endDamage.sImageMark = "effects/GIGADRILLBREAKER_killicon.png"
-					if not Board:GetPawn(p2) then endDamage.iDamage = 0 end
+					if not (Board:GetPawn(p2) or Board:GetTerrain(p2) == TERRAIN_BUILDING or Board:GetTerrain(p2) == TERRAIN_MOUNTAIN) then endDamage.iDamage = 0 end
 					ret:AddDamage(endDamage)
 					ret:AddScript(string.format("Board:GetPawn(%s):SetSpace(%s)", user:GetId(), p2:GetString()))
 				end	
