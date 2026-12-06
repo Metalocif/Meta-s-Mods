@@ -14,7 +14,8 @@ a.mech_banshee_fadeout = a.mech_bansheea:new{Image="units/player/banshee_fade.pn
 
 a.mech_wraith =	a.MechUnit:new{Image = "units/player/wraith_ns.png", PosX = -20, PosY = -7}
 a.mech_wraitha =	a.MechUnit:new{Image = "units/player/wraith_a.png", PosX = -20, PosY = -7, NumFrames = 4, Time = 0.3}
-a.mech_wraith_broken = a.mech_wraitha:new{Image="units/player/wraith_broken.png", PosX = -20, PosY = -7 }
+a.mech_wraith_broken = a.mech_wraitha:new{Image="units/player/wraith_broken.png", NumFrames=1 }
+a.mech_wraithw_broken = a.mech_wraitha:new{Image="units/player/wraith_w_broken.png", NumFrames=1 }
 a.mech_wraith_ns = a.MechIcon:new{Image="units/player/wraith_ns.png"}
 a.mech_wraith_fadein = a.mech_wraitha:new{Image="units/player/wraith_fade.png", NumFrames = 4, Time = 0.05, Frames = {3,2,1,0}}
 a.mech_wraith_fadeout = a.mech_wraitha:new{Image="units/player/wraith_fade.png", NumFrames = 4, Time = 0.05}
