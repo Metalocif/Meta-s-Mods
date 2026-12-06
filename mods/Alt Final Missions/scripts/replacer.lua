@@ -496,6 +496,7 @@ function Meta_HiveQueenEatStuff:GetSkillEffect(p1,p2)
 	for _, offset in ipairs(offsets) do
 		local tile = p2 + offset
 		local pawn = Board:GetPawn(tile)
+		local damage = SpaceDamage(tile, DAMAGE_ZERO)
 		if pawn and not pawn:IsGuarding() then
 			totalHealth = totalHealth + pawn:GetHealth()
 			ret:AddQueuedScript(string.format("Board:AddAnimation(%s, %q, %s)", tile:GetString(), "UnitRift", ANIM_NO_DELAY))
@@ -504,13 +505,13 @@ function Meta_HiveQueenEatStuff:GetSkillEffect(p1,p2)
 			ret:AddQueuedScript(string.format("Board:AddAnimation(%s, %q, %s)", p1:GetString(), "UnitRift_Overhead", ANIM_NO_DELAY))
 			ret:AddQueuedScript(string.format("Board:GetPawn(%s):Fall(0)", pawn:GetId()))
 			ret:AddQueuedDelay(0.2)
-			ret:AddQueuedScript(string.format("Board:GetPawn(%s):SetCorpse(false)", pawn:GetId()))
 			ret:AddQueuedScript(string.format("Board:GetPawn(%s):Kill(false)", pawn:GetId()))
-			local damage = SpaceDamage(tile, DAMAGE_ZERO)
-			if Board:GetPawn(tile) then damage.iDamage = DAMAGE_DEATH end
-			ret:AddQueuedDamage(damage)
+			ret:AddQueuedScript(string.format("modApi:scheduleHook(1000, function() Board:GetPawn(%s):SetSpace(%s) end)", pawn:GetId(), (Point(-1, -1)):GetString()))
+			damage.iDamage = DAMAGE_DEATH
 		end
+		ret:AddQueuedDamage(damage)
 	end
+	ret:AddQueuedDelay(1.1)
 	ret:AddQueuedDamage(SpaceDamage(p1, -totalHealth))
 	return ret
 end
