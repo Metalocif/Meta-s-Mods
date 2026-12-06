@@ -2,7 +2,7 @@ local this = {}
 
 local mod = mod_loader.mods[modApi.currentMod]
 local path = mod.scriptPath
-local pilotSkill_tooltip = mod.libs.pilotSkill_tooltip
+-- local pilotSkill_tooltip = mod.libs.pilotSkill_tooltip
 -- local repairApi = mod.libs.repairApi
 local path2 = mod_loader.mods[modApi.currentMod].resourcePath
 local personalities = require(path2 .."scripts/libs/personality")
@@ -19,7 +19,8 @@ local pilot = {
 
 function this:init(mod)
 	CreatePilot(pilot)
-	pilotSkill_tooltip.Add(pilot.Skill, PilotSkill("Bound Hand", "At the start of battle, spawns Osty. Revive it every turn."))
+	modApi:setText("Pilot_StSNecrobinderSkill_Title", "Bound Hand")
+	modApi:setText("Pilot_StSNecrobinderSkill_Text", "At the start of battle, spawns Osty. Revive it every turn.")
 end
 
 -- add personality.
@@ -29,6 +30,7 @@ Personality["StSNecrobinder"] = personality
 
 ANIMS.StS_Osty = ANIMS.MechUnit:new{Image="units/player/osty.png", PosX = -15, PosY = -9}
 ANIMS.StS_Ostya = ANIMS.MechUnit:new{Image="units/player/ostya.png", PosX = -15, PosY = -9, NumFrames = 4, Frames={0,1,2,3,2,1}}
+ANIMS.StS_Ostyw = ANIMS.MechUnit:new{Image="units/player/ostyw.png", PosX = -15, PosY = -9, NumFrames = 4, Frames={0,1,2,3,2,1}}
 ANIMS.StS_Ostyd = ANIMS.MechUnit:new{Image="units/player/ostyd.png", PosX = -17, PosY = -9, NumFrames = 7, Loop = false, Time = 0.08, }
 
 
@@ -42,6 +44,7 @@ StS_Osty = Pawn:new{
 	Image = "StS_Osty",
 	SkillList = {"StS_PullAggro", "StS_Unleash"},
 	SoundLocation = "/mech/prime/punch_mech/",
+	-- IsPortrait = false,
 	DefaultTeam = TEAM_PLAYER,
 	ImpactMaterial = IMPACT_STONE,
 }
