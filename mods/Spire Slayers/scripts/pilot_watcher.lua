@@ -2,7 +2,7 @@ local this = {}
 
 local mod = mod_loader.mods[modApi.currentMod]
 local path = mod.scriptPath
-local pilotSkill_tooltip = mod.libs.pilotSkill_tooltip
+-- local pilotSkill_tooltip = mod.libs.pilotSkill_tooltip
 local repairApi = mod.libs.repairApi
 local customAnim = require(mod_loader.mods.meta_mods.scriptPath.."libs/customAnim")
 local path2 = mod_loader.mods[modApi.currentMod].resourcePath
@@ -20,7 +20,10 @@ local pilot = {
 
 function this:init(mod)
 	CreatePilot(pilot)
-	pilotSkill_tooltip.Add(pilot.Skill, PilotSkill("Beyond Wisdom", "Using Repair toggles between Wisdom (reveals enemy spawns) and Blasphemy (each turn, Boost and lose 1 HP)."))
+	-- pilotSkill_tooltip.Add(pilot.Skill, PilotSkill("Beyond Wisdom", "Using Repair toggles between Wisdom (reveals enemy spawns) and Blasphemy (each turn, Boost and lose 1 HP)."))
+	modApi:setText("Pilot_StSWatcherSkill_Title", "Beyond Wisdom")
+	modApi:setText("Pilot_StSWatcherSkill_Text", "Using Repair toggles between Wisdom (reveals enemy spawns) and Blasphemy (each turn, Boost and lose 1 HP).")
+	
 	repairApi:SetRepairSkill{
 		Weapon = "StSWatcherSkill_Link",
 		Icon = "img/weapons/repair_watcher.png",

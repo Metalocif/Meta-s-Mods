@@ -2,7 +2,6 @@ local this = {}
 
 local mod = mod_loader.mods[modApi.currentMod]
 local path = mod.scriptPath
-local pilotSkill_tooltip = mod.libs.pilotSkill_tooltip
 local repairApi = mod.libs.repairApi
 customAnim = require(mod_loader.mods.meta_mods.scriptPath.."libs/customAnim")
 
@@ -22,7 +21,8 @@ local pilot = {
 
 function this:init(mod)
 	CreatePilot(pilot)
-	pilotSkill_tooltip.Add(pilot.Skill, PilotSkill("Chaos Orbs", "Using Repair rotates between four types of orbs and triggers their effects."))
+	modApi:setText("Pilot_StSDefectSkill_Title", "Chaos Orbs")
+	modApi:setText("Pilot_StSDefectSkill_Text", "Using Repair rotates between four types of orbs and triggers their effects.")
 	
 	repairApi:SetRepairSkill{
 		Weapon = "StSDefectSkill_LinkA",
