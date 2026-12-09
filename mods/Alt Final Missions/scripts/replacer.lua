@@ -402,6 +402,12 @@ end
 function Meta_HiveQueen:GetDeathEffect(point)
 	GetCurrentMission().TurnLimit = Game:GetTurnCount()
 	ClearPsionicFields()
+	for _, i in ipairs(extract_table(Board:GetPawns(TEAM_ENEMY))) do
+		local pawn = Board:GetPawn(i)
+		if pawn and not pawn:IsDead() and pawn:GetType():match("Meta_HiveQueenTentacle") then
+			pawn:ApplyDamage(SpaceDamage(pawn:GetSpace(), 1))
+		end
+	end
 	return SkillEffect()
 end
 
@@ -432,7 +438,9 @@ end
 function Meta_HiveQueenImprison:GetSkillEffect(p1,p2)
 	local ret = SkillEffect()
 	ret:AddPsionicField()
-	
+	ret:AddScript([[modApi:setText("Meta_HiveQueenDeployTentacles_Name", "Tentacle Cage")]])
+	ret:AddScript([[modApi:setText("Meta_HiveQueenDeployTentacles_Description", "Creates a temporary psionic field and entraps a mech with tentacles, preparing to kill it from below.")]])
+
 	for i = DIR_START, DIR_END do
 		local tile = p2 + DIR_VECTORS[i]
 		if not Board:IsBlocked(tile, PATH_GROUND) then
@@ -492,24 +500,28 @@ end
 function Meta_HiveQueenEatStuff:GetSkillEffect(p1,p2)
 	local ret = SkillEffect()
 	ret:AddPsionicField()
+	ret:AddScript([[modApi:setText("Meta_HiveQueenDeployTentacles_Name", "Warping Hunger")]])
+	ret:AddScript([[modApi:setText("Meta_HiveQueenDeployTentacles_Description", "Creates a temporary psionic field and prepares to warp all units in an area into the user, killing them. Heals the user for the total health of units killed that way.")]])
 	local totalHealth = 0
 	for _, offset in ipairs(offsets) do
 		local tile = p2 + offset
 		local pawn = Board:GetPawn(tile)
 		local damage = SpaceDamage(tile, DAMAGE_ZERO)
-		if pawn and not pawn:IsGuarding() then
-			totalHealth = totalHealth + pawn:GetHealth()
-			ret:AddQueuedScript(string.format("Board:AddAnimation(%s, %q, %s)", tile:GetString(), "UnitRift", ANIM_NO_DELAY))
-			ret:AddQueuedDelay(0.2)
-			ret:AddQueuedScript(string.format("Board:GetPawn(%s):SetSpace(%s)", pawn:GetId(), p1:GetString()))
-			ret:AddQueuedScript(string.format("Board:AddAnimation(%s, %q, %s)", p1:GetString(), "UnitRift_Overhead", ANIM_NO_DELAY))
-			ret:AddQueuedScript(string.format("Board:GetPawn(%s):Fall(0)", pawn:GetId()))
-			ret:AddQueuedDelay(0.2)
-			ret:AddQueuedScript(string.format("Board:GetPawn(%s):Kill(false)", pawn:GetId()))
-			ret:AddQueuedScript(string.format("modApi:scheduleHook(1000, function() Board:GetPawn(%s):SetSpace(%s) end)", pawn:GetId(), (Point(-1, -1)):GetString()))
-			damage.iDamage = DAMAGE_DEATH
+		if Board:GetTerrain(tile) ~= TERRAIN_BUILDING then 	--for pawns that can go into buildings, Gravekeepers/Pokemon/Worldbuilders
+			if pawn and not pawn:IsGuarding() then
+				totalHealth = totalHealth + pawn:GetHealth()
+				ret:AddQueuedScript(string.format("Board:AddAnimation(%s, %q, %s)", tile:GetString(), "UnitRift", ANIM_NO_DELAY))
+				ret:AddQueuedDelay(0.2)
+				ret:AddQueuedScript(string.format("Board:GetPawn(%s):SetSpace(%s)", pawn:GetId(), p1:GetString()))
+				ret:AddQueuedScript(string.format("Board:AddAnimation(%s, %q, %s)", p1:GetString(), "UnitRift_Overhead", ANIM_NO_DELAY))
+				ret:AddQueuedScript(string.format("Board:GetPawn(%s):Fall(0)", pawn:GetId()))
+				ret:AddQueuedDelay(0.2)
+				ret:AddQueuedScript(string.format("Board:GetPawn(%s):Kill(false)", pawn:GetId()))
+				ret:AddQueuedScript(string.format("modApi:scheduleHook(1000, function() Board:GetPawn(%s):SetSpace(%s) end)", pawn:GetId(), (Point(-1, -1)):GetString()))
+				damage.iDamage = DAMAGE_DEATH
+			end
+			ret:AddQueuedDamage(damage)
 		end
-		ret:AddQueuedDamage(damage)
 	end
 	ret:AddQueuedDelay(1.1)
 	ret:AddQueuedDamage(SpaceDamage(p1, -totalHealth))
@@ -535,7 +547,7 @@ end
 Meta_HiveQueenDeployTentacles = Skill:new{
 	Class = "Enemy",
 	Name = "Tentacle Ambush",
-	Description = "Summons up to two tentacle attackers near player units or buildings.",
+	Description = "Creates a temporary psionic field and summons up to two tentacle attackers near player units or buildings.",
 	TipImage = {
 		Unit = Point(2,3),
 		Enemy = Point(2,2),
@@ -557,6 +569,9 @@ end
 
 function Meta_HiveQueenDeployTentacles:GetSkillEffect(p1, p2)
 	local ret = SkillEffect()
+	ret:AddScript([[modApi:setText("Meta_HiveQueenDeployTentacles_Name", "Tentacle Ambush")]])
+	ret:AddScript([[modApi:setText("Meta_HiveQueenDeployTentacles_Description", "Creates a temporary psionic field and summons up to two tentacle attackers near player units or buildings.")]])
+
 	ret:AddPsionicField()
 	--four 3x3 quadrants, excluding board edges
 	local quadrants = { {1, 3, 1, 3},
