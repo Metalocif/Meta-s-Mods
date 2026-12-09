@@ -68,6 +68,14 @@ function mod:metadata()
 	)
 	
 	modApi:addGenerationOption(
+		"Meta_HiveQueenTentacleSpawns",
+		"Hive Queen tentacle spawns",
+		"Choose the amount of tentacles the Hive Queen spawns with one of her attack. Default is 2.",
+		{
+			values = { 1, 2, 3, 4}, value = 2
+		}
+	)
+	modApi:addGenerationOption(
 		"Meta_HiveQueenInvincibleThreshold",
 		"Hive Queen invincibility value",
 		"Choose the maximum amount of damage the Hive Queen can take from a single attack. Default is 4.",

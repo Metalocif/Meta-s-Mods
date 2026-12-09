@@ -573,6 +573,7 @@ function Meta_HiveQueenDeployTentacles:GetSkillEffect(p1, p2)
 	ret:AddScript([[modApi:setText("Meta_HiveQueenDeployTentacles_Description", "Creates a temporary psionic field and summons up to two tentacle attackers near player units or buildings.")]])
 
 	ret:AddPsionicField()
+	local options = mod_loader.currentModContent["Meta_AltFinalMissions"].options
 	--four 3x3 quadrants, excluding board edges
 	local quadrants = { {1, 3, 1, 3},
 						{4, 6, 1, 3},
@@ -627,7 +628,7 @@ function Meta_HiveQueenDeployTentacles:GetSkillEffect(p1, p2)
 					end]], "Meta_HiveQueenTentacle_Attacker", tile:GetString())
 			ret:AddDamage(damage)
 			spawned = spawned + 1
-			if spawned >= 2 then break end
+			if spawned >= (options and options.Meta_HiveQueenTentacleSpawns and options.Meta_HiveQueenTentacleSpawns.value or 2) then break end
 		end
 	end
 	return ret
