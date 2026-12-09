@@ -53,6 +53,9 @@ function this:init(mod)
 					ret:push_back(curr)
 				end
 			end
+		else
+			if Skill_Repair_Orig then return Skill_Repair_Orig:GetTargetArea(point) end
+			return Skill_Repair:GetTargetArea(point)
 		end
 		return ret
 	end
@@ -62,7 +65,7 @@ function this:init(mod)
 	function KaminaSkill_Link:GetSkillEffect(p1,p2)
 		local ret = SkillEffect()
 		local user = Board:GetPawn(p1)
-		if p1 ~= p2 then
+		if p1 ~= p2 and user:IsBoosted() then
 			--GIGA
 			--DRILL
 			--BREAKER
@@ -90,11 +93,11 @@ function this:init(mod)
 				end	
 			end	
 		else
-			local damage = SpaceDamage(p1, -1)
+			local damage = SpaceDamage(p2, -1)
 			damage.iFire = EFFECT_REMOVE
 			damage.iAcid = EFFECT_REMOVE
-			damage.sScript = string.format("modApi:runLater(function() Board:GetPawn(%s):SetBoosted(true) end)", p1:GetString())
-			damage.sImageMark = "combat/icons/icon_boosted.png"
+			damage.sScript = string.format("modApi:runLater(function() Board:GetPawn(%s):SetBoosted(true) end)", p2:GetString())
+			-- damage.sImageMark = "combat/icons/icon_boosted_glow.png"
 			ret:AddDamage(damage)
 		end
 		return ret
