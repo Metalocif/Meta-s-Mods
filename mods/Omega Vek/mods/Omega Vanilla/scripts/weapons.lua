@@ -1045,7 +1045,7 @@ OmegaBlobberAtk2 = LineArtillery:new{
 
 function OmegaBlobberAtk2:GetTargetScore(p1,p2)
 	local ret = 0
-	if GetCurrentMission():IsFinalTurn() then
+	if Game:GetTurnCount() == GetCurrentMission.TurnLimit then
 		for _, i in ipairs(extract_table(Board:GetPawns(TEAM_ENEMY))) do
 			if Board:GetPawn(i):GetType() == "OmegaBlob2" then return 50 end
 		end
