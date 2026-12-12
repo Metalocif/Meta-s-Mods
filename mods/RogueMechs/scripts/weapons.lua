@@ -1400,6 +1400,7 @@ RMMechElecAtk1 = Skill:new{
 function RMMechElecAtk1:GetSkillEffect(p1, p2)
 	local ret = SkillEffect()
 	local damage = SpaceDamage(p2,self.Damage)
+	local hitCount = 0
 	local hash = function(point) return point.x + point.y*10 end
 	local explored = {[hash(p1)] = true}
 	local todo = {p2}
@@ -1415,17 +1416,15 @@ function RMMechElecAtk1:GetSkillEffect(p1, p2)
 		if not explored[hash(current)] then
 			explored[hash(current)] = true
 			
-			if Board:IsPawnSpace(current) or Board:IsBuilding(current) then
+			local direction = GetDirection(current - origin[hash(current)])
+			damage.sAnimation = "Lightning_Attack_"..direction
+			damage.loc = current
+			damage.iDamage = self.Damage
 			
-				local direction = GetDirection(current - origin[hash(current)])
-				damage.sAnimation = "Lightning_Attack_"..direction
-				damage.loc = current
-				damage.iDamage = self.Damage
-				
+			if Board:IsPawnSpace(current) or Board:IsBuilding(current) then
 				if not self.FriendlyDamage and Board:IsPawnTeam(current, TEAM_ENEMY) then
 					damage.iDamage = DAMAGE_ZERO
 				end
-				
 				ret:AddQueuedDamage(damage)
 				ret:AddQueuedAnimation(current,"Lightning_Hit")
 				
@@ -1436,8 +1435,11 @@ function RMMechElecAtk1:GetSkillEffect(p1, p2)
 						origin[hash(neighbor)] = current
 					end
 				end
-			end		
+			elseif hitCount == 0 then
+				ret:AddQueuedDamage(damage)
+			end
 		end
+		hitCount = hitCount + 1
 	end
 
 	return ret
