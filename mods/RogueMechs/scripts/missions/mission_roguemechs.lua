@@ -7,9 +7,9 @@ local corpMissions = require(path .."corpMissions")
 Mission_Meta_RogueMechs = Mission_Infinite:new{
 	Name = "Rogue Mechs",
 	Objectives = Objective("Defeat the Rogue Mechs",2),
-	Target1 = 0,
-	Target2 = 0,
-	Target3 = 0,
+	Target1 = -1,
+	Target2 = -1,
+	Target3 = -1,
 	SpawnStartMod = -3,
 	GlobalSpawnMod = -1,
 	UseBonus = false,
@@ -19,16 +19,13 @@ function Mission_Meta_RogueMechs:StartMission()
 	if GAME.RMList == nil then GAME.RMList = {"RMMechDStrike", "RMMechPunch", "RMMechLaser", "RMMechCharge", "RMMechGuard", "RMMechBulk", "RMMechMirror", "RMMechDispersal", "RMMechMiner", "RMMechTrimissile", "RMMechNeedle", "RMMechElec"} end
 	-- if GAME.RMList == nil then GAME.RMList = {"RMMechMiner", "RMMechElec", "RMMechNeedle"} end
 	local pawn = PAWN_FACTORY:CreatePawn(random_removal(GAME.RMList)..GetSector()-1)
-	-- local pawn = PAWN_FACTORY:CreatePawn(random_removal(GAME.RMList)..3)
 	--each pawn exists in four versions suffixed 0 to 3, which spawn depending on the current island
 	self.Target1 = pawn:GetId()
 	Board:AddPawn(pawn)
 	pawn = PAWN_FACTORY:CreatePawn(random_removal(GAME.RMList)..GetSector()-1)
-	-- pawn = PAWN_FACTORY:CreatePawn(random_removal(GAME.RMList)..3)
 	self.Target2 = pawn:GetId()
 	Board:AddPawn(pawn)
 	pawn = PAWN_FACTORY:CreatePawn(random_removal(GAME.RMList)..GetSector()-1)
-	-- pawn = PAWN_FACTORY:CreatePawn(random_removal(GAME.RMList)..3)
 	self.Target3 = pawn:GetId()
 	Board:AddPawn(pawn)
 end
