@@ -303,7 +303,7 @@ Meta_StakeAtk = Skill:new{
 	Name = "Impale",
 	Description = "Charge in a line, damaging the first unit met. Charge through slain units. This is the only way to finish off the Vampiric Vek.",
 	Icon = "weapons/Stake.png",
-	Damage = 1,---USED FOR TOOLTIPS
+	Damage = 1,
 	Class = "",
 	TipImage = {
 		Unit = Point(2,4),
@@ -314,85 +314,65 @@ Meta_StakeAtk = Skill:new{
 	}	
 }
 function Meta_StakeAtk:GetTargetArea(point)
-	local ret = PointList()
-	for i = DIR_START, DIR_END do
-		ret:push_back(point + DIR_VECTORS[i])
-	end
-	return ret
+    local ret = PointList()
+    for i = DIR_START, DIR_END do
+        local curr = point + DIR_VECTORS[i]
+		ret:push_back(curr)
+    end
+    return ret
 end
 
-function Meta_StakeAtk:GetSkillEffect(p1,p2)
-	local ret = SkillEffect()
-	local direction = GetDirection(p2 - p1)
+function Meta_StakeAtk:GetSkillEffect(p1, p2)
+    local ret = SkillEffect()
+    local stake = Board:GetPawn(p1)
+    if not stake then return ret end
 
-	local pathing = PATH_PROJECTILE
-	local target = p1 + DIR_VECTORS[direction]
-	local damageAmount = 1
-	if Board:GetPawn(p1):IsBoosted() then damageAmount = 2 end
-	ret:AddScript(string.format("Board:GetPawn(%s):SetMoveSpeed(2)", p1:GetString()))
-	ret:AddScript(string.format("Board:GetPawn(%s):SetCustomAnim(%q)", p1:GetString(), "stakeunit"))
-	while true do
-		if Board:IsBlocked(target, pathing) and not Board:GetPawn(target) then break end
-		if Board:GetPawn(target) and 
-			(Board:GetPawn(target):GetHealth() > damageAmount or
-			Board:GetPawn(target):IsFrozen() or
-			Board:GetPawn(target):IsShield() or
-			Board:GetCustomTile(target) == "tosx_rocks_0.png" or
-			Board:GetPawn(target):IsDead() or
-			(Board:GetPawn(target):IsAcid() and Board:GetPawn(target):GetHealth() > damageAmount * 2)) then break end
-		if not Board:IsValid(target + DIR_VECTORS[direction]) then break end
-		target = target + DIR_VECTORS[direction]
+    local direction = GetDirection(p2 - p1)
+    ret:AddScript(string.format([[
+        local pawn = Board:GetPawn(%s)
+        if pawn then
+            pawn:SetMoveSpeed(2)
+            pawn:SetCustomAnim(%q)
+        end
+    ]], p1:GetString(), "stakeunit"))
+
+    local path = PointList()
+    path:push_back(p1)
+	local curr = p1 + DIR_VECTORS[direction]
+	while Board:IsValid(curr) do
+		local blocked = Board:IsBuilding(curr) or terrain == TERRAIN_MOUNTAIN or terrain == TERRAIN_WATER or terrain == TERRAIN_HOLE
+		local damage = SpaceDamage(curr, self.Damage)
+		if blocked or (Board:GetPawn(curr) and not Board:IsDeadly(damage, stake)) then break end
+		path:push_back(curr)
+		curr = curr + DIR_VECTORS[direction]
 	end
-	local distance = p1:Manhattan(target)
-	
-	if not Board:IsBlocked(target,pathing) then target = target + DIR_VECTORS[direction] end
-	if distance == 1 then
-		local pawn = Board:GetPawn(target)
-		local isWhirlpool = pawn
-			and ANIMS.tosx_whirlpooltile ~= nil
-			and customAnim:get(pawn:GetSpace(), "tosx_whirlpooltile")
+	ret:AddCharge(path, NO_DELAY)
 
-		local isVampiric = pawn and pawn:GetType() == "Meta_VampiricVek"
-			and (pawn:GetHealth() <= damageAmount or (pawn:IsAcid() and pawn:GetHealth() <= damageAmount * 2))
-
-		if (isVampiric or isWhirlpool) and not (pawn:IsFrozen() or pawn:IsShield() or Board:GetCustomTile(target) == "tosx_rocks_0.png") then
-			ret:AddScript("GetCurrentMission().Staked = true")
-		end
-		ret:AddMelee(p1,SpaceDamage(target, damageAmount))
-	else
-		local move = PointList()
-		move:push_back(p1)
-		move:push_back(target - DIR_VECTORS[direction])
-		ret:AddCharge(move, NO_DELAY)
-
-		local temp = p1 
-		while p1:Manhattan(temp) <= p1:Manhattan(target) do 
-			local pawn = Board:GetPawn(temp)
-			if pawn and temp ~= p1 then
-				if pawn:GetType() == "Meta_VampiricVek" and (pawn:GetHealth() <= damageAmount or
-				   (pawn:IsAcid() and pawn:GetHealth() <= damageAmount * 2)) or 
-				   (ANIMS.tosx_whirlpooltile ~= nil and customAnim:get(pawn:GetSpace(), "tosx_whirlpooltile")) then 
-				   --check this is enough damage
-					if not (pawn:IsFrozen() or pawn:IsShield() or Board:GetCustomTile(temp) == "tosx_rocks_0.png") then
-					--check target is not immune to damage
-						ret:AddScript("GetCurrentMission().Staked = true") 
-					end
-				end
-				ret:AddDamage(SpaceDamage(temp, damageAmount))
+    curr = p1 + DIR_VECTORS[direction]
+    while Board:IsValid(curr) do
+        local pawn = Board:GetPawn(curr)
+        local blocked = Board:IsBuilding(curr) or terrain == TERRAIN_MOUNTAIN or terrain == TERRAIN_WATER or terrain == TERRAIN_HOLE
+        if pawn then
+			local damage = SpaceDamage(curr, self.Damage)
+			if pawn:GetType() == "Meta_VampiricVek" and Board:IsDeadly(damage, stake) then
+				ret:AddScript("if GetCurrentMission() then GetCurrentMission().Staked = true end")
 			end
-			temp = temp + DIR_VECTORS[direction]
-			if temp ~= target then ret:AddDelay(0.06) end
-		end
-		-- ret:AddDamage(SpaceDamage(target, damageAmount))
-	end
-	return ret
+			ret:AddDamage(damage)
+			ret:AddDelay(0.06)
+            if blocked or not Board:IsDeadly(damage, stake) then break end
+        elseif blocked then
+            break
+        end
+        curr = curr + DIR_VECTORS[direction]
+    end
+    return ret
 end
 
 Meta_StakeBuff = SelfTarget:new{   
 	Name = "Rev Up",
 	Description = "Prepare to attack, increasing movement range and damage.",
 	Icon = "weapons/RevUp.png",
-	Damage = 0,---USED FOR TOOLTIPS
+	Damage = 0,
 	Class = "",
 	TipImage = {
 		Unit = Point(2,2),
