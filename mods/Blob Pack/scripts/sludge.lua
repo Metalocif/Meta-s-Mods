@@ -91,10 +91,8 @@ function Meta_sludgegooAtk1:GetSkillEffect(p1,p2)
 	local damage = SpaceDamage(target, self.Damage)
 	if Board:GetPawn(target) then
 		if Board:GetPawn(target):GetTeam() == TEAM_ENEMY then 
-			damage.iDamage = self.Damage * -1 
-		else 
 			damage.iDamage = self.Damage - 1
-			damage.sItem = "Meta_BlobGunk"
+			damage.iGunk = 1
 		end
 	-- else
 		-- damage.sScript = string.format("CustomAnim:add(%s, %q)", damage.loc:GetString(), "gunk")
