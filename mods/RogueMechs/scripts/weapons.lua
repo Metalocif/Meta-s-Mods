@@ -816,7 +816,7 @@ function RMMechBulkAtk1:GetSkillEffect(p1, p2)
 		local damage2 = SpaceDamage(target2, self.Damage, (dir+1)%4)
 		ret:AddQueuedProjectileFromLoc(target, damage2, "effects/shot_mechtank", NO_DELAY)
 	end
-	ret:AddQueuedDamage(SpaceDamage(p1, 1))
+	
 	return ret
 end
 
