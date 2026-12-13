@@ -1,5 +1,3 @@
-local path = mod_loader.mods[modApi.currentMod].resourcePath
-
 local a = ANIMS
 
 a.bite_0 = a.explopunch1_0:new{ Image = "effects/bite_0.png", NumFrames = 5, PosX = -19, PosY = -5 }
@@ -57,6 +55,9 @@ function Meta_HydraWeapon:GetSecondTargetArea(p1,p2)
 	ret:push_back(DIR_VECTORS[(dir+1)%4] + p2)
 	ret:push_back(DIR_VECTORS[(dir-1)%4] + p2)
 	ret:push_back(p2)
+	ret:push_back(DIR_VECTORS[(dir+1)%4] + p1)
+	ret:push_back(DIR_VECTORS[(dir-1)%4] + p1)
+	ret:push_back(p1)
 	return ret
 end
 
@@ -113,8 +114,15 @@ function Meta_HydraWeapon:GetFinalEffect(p1, p2, p3)
 	local dir = GetDirection(p2-p1)
 	local isMelee = p1:Manhattan(p2) == 1
 	local offset = 0
-	if GetDirection(p3-p2) == (dir+1)%4 then offset = 1 end
-	if GetDirection(p3-p2) == (dir-1)%4 then offset = -1 end
+	local isArtillery = true
+	if p1:Manhattan(p3) <= 1 then
+		isArtillery = false
+		if GetDirection(p3-p1) == (dir+1)%4 then offset = 1 end
+		if GetDirection(p3-p1) == (dir-1)%4 then offset = -1 end
+	else
+		if GetDirection(p3-p2) == (dir+1)%4 then offset = 1 end
+		if GetDirection(p3-p2) == (dir-1)%4 then offset = -1 end
+	end
 	
 	local damage1 = SpaceDamage(p2 + DIR_VECTORS[(dir-1)%4], self.Damage)
 	local damage2 = SpaceDamage(p2, self.Damage)
@@ -156,25 +164,17 @@ function Meta_HydraWeapon:GetFinalEffect(p1, p2, p3)
 		ret:AddDamage(damage2)
 		ret:AddDamage(damage3)
 		ret:AddMelee(p1, SpaceDamage(p2))
+	elseif isArtillery then
+		ret:AddArtillery(p1, damage1, shotup1, NO_DELAY)
+		ret:AddArtillery(p1, damage2, shotup2, NO_DELAY)
+		ret:AddArtillery(p1, damage3, shotup3, NO_DELAY)
 	else
-		if p1:Manhattan(target1) >= p1:Manhattan(damage1.loc) then	--projectile
-			damage1.loc = target1
-			ret:AddProjectile(p1 + DIR_VECTORS[(dir-1)%4], damage1, shot1, NO_DELAY)
-		else														--artillery
-			ret:AddArtillery(p1, damage1, shotup1, NO_DELAY)
-		end
-		if p1:Manhattan(target2) >= p1:Manhattan(damage2.loc) then	--projectile
-			damage2.loc = target2
-			ret:AddProjectile(p1, damage2, shot2, NO_DELAY)
-		else														--artillery
-			ret:AddArtillery(p1, damage2, shotup2, NO_DELAY)
-		end
-		if p1:Manhattan(target3) >= p1:Manhattan(damage3.loc) then	--projectile
-			damage3.loc = target3
-			ret:AddProjectile(p1 + DIR_VECTORS[(dir+1)%4], damage3, shot3, NO_DELAY)
-		else														--artillery
-			ret:AddArtillery(p1, damage3, shotup3, NO_DELAY)
-		end
+		damage1.loc = target1
+		ret:AddProjectile(p1 + DIR_VECTORS[(dir-1)%4], damage1, shot1, NO_DELAY)
+		damage2.loc = target2
+		ret:AddProjectile(p1, damage2, shot2, NO_DELAY)
+		damage3.loc = target3
+		ret:AddProjectile(p1 + DIR_VECTORS[(dir+1)%4], damage3, shot3, NO_DELAY)
 	end
 	return ret
 end	
@@ -182,7 +182,7 @@ end
 
 
 Meta_HydraWeapon_A = Meta_HydraWeapon:new{
-	UpgradeDescription = "Effects can be applied to different targets.",
+	UpgradeDescription = "Effects can be applied to different targets; can also choose between artillery and projectile ranged attacks.",
 	TwoClick = true,
 }
 
