@@ -50,8 +50,8 @@ a.Meta_Wyvern_ns = a.MechIcon:new{Image="units/player/Meta_Wyvern_ns.png"}
 
 a.Meta_Drake = a.MechUnit:new{Image="units/player/Meta_Drake.png", PosX = -17, PosY = -19, Height = 3}
 a.Meta_Drakea = a.MechUnit:new{Image="units/player/Meta_Drakea.png", PosX = -25, PosY = -16, NumFrames = 8 }
-a.Meta_Drake_broken = a.MechUnit:new{Image="units/player/Meta_Drake_broken.png", PosX = -22, PosY = -10 }
-a.Meta_Drakew_broken = a.MechUnit:new{Image="units/player/Meta_Drake_w_broken.png", PosX = -22, PosY = -10}
+a.Meta_Drake_broken = a.MechUnit:new{Image="units/player/Meta_Drake_broken.png", PosX = -22, PosY = 8 }
+a.Meta_Drakew_broken = a.MechUnit:new{Image="units/player/Meta_Drake_w_broken.png", PosX = -22, PosY = 13}
 a.Meta_Drake_ns = a.MechIcon:new{Image="units/player/Meta_Drake_ns.png", PosX = 15, PosY=20}
 
 CreatePilot{
