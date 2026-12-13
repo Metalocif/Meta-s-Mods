@@ -5,11 +5,24 @@ for i = 0, 9 do
 	Location["combat/stomach_"..i..".png"] = Point(-12,3)
 end
 
+Meta_Ipecac = modApi.achievements:add{
+	id = "Meta_Ipecac",
+	name = "Ipecac",
+	tip = "Fire at least 7 projectiles in a single use of Voracious Hunger.",
+	img = path.."img/achievements/Ipecac.png",
+	squad = "Meta_Draconids",
+}
+
+function completeIpecac()
+	if not Meta_Ipecac:isComplete() then Meta_Ipecac:addProgress{ complete = true } end
+end
+
+
 Meta_WyvernWeapon = Skill:new{  
 	Name = "Voracious Hunger",
 	Class = "TechnoVek",
 	Icon = "weapons/Wyvern.png",
-	Description = "Melee: chomp a target, adding damage dealt to stomach contents. Can chomp allies for 1 damage as a free action. Ranged: Regurgitate pushing artillery projectiles, spending stomach contents. On an empty stomach, can fire once, causing self-damage. Self-target to expend all stomach contents as a multishot attack.",
+	Description = "Melee: chomp a target, adding damage dealt to stomach contents. Can chomp allies for 1 damage as a free action.\nRanged: Regurgitate pushing artillery projectiles, spending stomach contents. On an empty stomach, can fire once, causing self-damage. Self-target to expend all stomach contents as a multishot attack.",
 	Rarity = 3,
 	Damage = 2,
 	MinDamage = 1,
@@ -152,6 +165,7 @@ function Meta_WyvernWeapon:GetFinalEffect(p1, p2, p3, remainingShots)
 	
 	if p3 == p1 then	--we do multishot projectiles instead of artillery at several tiles
 		remainingShots = remainingShots or mission["WyvernStomach"..user:GetId()]
+		if remainingShots >= 7 then ret:AddScript("completeIpecac()") end
 		local target = GetProjectileEnd(p1, p2, PATH_PROJECTILE)
 		local damage = SpaceDamage(target, self.MinDamage)
 		damage.sAnimation = "ExploAcid1"
@@ -174,18 +188,22 @@ function Meta_WyvernWeapon:GetFinalEffect(p1, p2, p3, remainingShots)
 	elseif dir2 == (dir+1)%4 or dir2 == (dir-1)%4 then
 		local dist1 = p1:Manhattan(p2)
 		local dist2 = p2:Manhattan(p3)
+		local shotsFired = 0
 		for i = -dist2, dist2 do
 			local curr = p2 + DIR_VECTORS[dir2] * i
 			local damage = SpaceDamage(curr, self.MinDamage, dir)
 			damage.sAnimation = "ExploAcid1"
 			ret:AddSound("/enemy/blobber_1/death")
 			ret:AddArtillery(p1, damage, self.ProjectileArt, 0.05)
+			if Board:IsValid(curr) then shotsFired = shotsFired + 1 end
 		end
-		if not IsTestMechScenario() then ret:AddScript("GetCurrentMission().WyvernStomach"..user:GetId().." = GetCurrentMission().WyvernStomach"..user:GetId().." - "..dist2*2 + 1) end
+		if shotsFired >= 7 then ret:AddScript("completeIpecac()") end
+		if not IsTestMechScenario() then ret:AddScript("GetCurrentMission().WyvernStomach"..user:GetId().." = GetCurrentMission().WyvernStomach"..user:GetId().." - "..shotsFired) end
 	else
 		--do multi-artillery normally
 		local dist1 = p1:Manhattan(p2)
 		local dist2 = p1:Manhattan(p3)
+		local shotsFired = 0
 		if dist2 > dist1 then
 			for i = dist2, dist1, -1 do
 				local curr = p1 + DIR_VECTORS[dir] * i
@@ -193,6 +211,7 @@ function Meta_WyvernWeapon:GetFinalEffect(p1, p2, p3, remainingShots)
 				damage.sAnimation = "ExploAcid1"
 				ret:AddSound("/enemy/blobber_1/death")
 				ret:AddArtillery(p1, damage, self.ProjectileArt, 0.15)
+				shotsFired = shotsFired + 1
 			end
 		elseif dist2 < dist1 then
 			for i = dist2, dist1, 1 do
@@ -201,13 +220,16 @@ function Meta_WyvernWeapon:GetFinalEffect(p1, p2, p3, remainingShots)
 				damage.sAnimation = "ExploAcid1"
 				ret:AddSound("/enemy/blobber_1/death")
 				ret:AddArtillery(p1, damage, self.ProjectileArt, 0.15)
+				shotsFired = shotsFired + 1
 			end
 		else
 			local damage = SpaceDamage(p2, self.MinDamage, dir)
 			damage.sAnimation = "ExploAcid1"
 			ret:AddSound("/enemy/blobber_1/death")
 			ret:AddArtillery(p1, damage, self.ProjectileArt, 0.15)
+			shotsFired = shotsFired + 1
 		end
+		if shotsFired >= 7 then ret:AddScript("completeIpecac()") end
 		if not IsTestMechScenario() then ret:AddScript("GetCurrentMission().WyvernStomach"..user:GetId().." = GetCurrentMission().WyvernStomach"..user:GetId().." - "..p2:Manhattan(p3) + 1) end
 	end
 	return ret

@@ -2,12 +2,23 @@ local path = mod_loader.mods[modApi.currentMod].resourcePath
 local artilleryArc = require(mod_loader.mods.meta_mods.scriptPath .."libs/artilleryArc")
 local weaponPreview = require(mod_loader.mods.meta_mods.scriptPath .."libs/weaponPreview")
 
+Meta_EngineOfDestruction = modApi.achievements:add{
+	id = "Meta_EngineOfDestruction",
+	name = "Engine of Destruction",
+	tip = "Use Dragonflight to move at least four units in a single use.",
+	img = path.."img/achievements/EngineOfDestruction.png",
+	squad = "Meta_Draconids",
+}
+
+function completeEngineOfDestruction()
+	if not Meta_EngineOfDestruction:isComplete() then Meta_EngineOfDestruction:addProgress{ complete = true } end
+end
 
 Meta_DrakeWeapon = Skill:new{  
 	Name = "Dragonflight",
 	Class = "TechnoVek",
 	Icon = "weapons/Drake.png",
-	Description = "Melee: grab an enemy and fly with it. Ranged: fly to a tile, spewing fire on all tiles along the way.",
+	Description = "Melee: grab an enemy and fly with it.\nRanged: fly to a tile, spewing fire on all tiles along the way.",
 	Rarity = 3,
 	Damage = 1,
 	Range = 2,
@@ -75,6 +86,7 @@ function Meta_DrakeWeapon:GetSkillEffect(p1, p2)
 	local dir = GetDirection(p2-p1)
 	local dist = p1:Manhattan(p2)
 	local toCrush = Board:GetPawn(p2)
+	local achCounter = 0
 	if dist == 1 then
 		ret:AddDamage(SpaceDamage(p2, self.Damage))	--just for preview, this happens in GetFinalEffect
 	else
@@ -100,15 +112,17 @@ function Meta_DrakeWeapon:GetSkillEffect(p1, p2)
 				local curr = p2 + DIR_VECTORS[i]
 				local damage = SpaceDamage(curr, 0, i)
 				if i == (dir+2)%4 then damage.bHide = true end
+				if Board:GetPawn(curr) and not Board:GetPawn(curr):IsGuarding() and not (Board:IsBlocked(curr + DIR_VECTORS[i], PATH_PROJECTILE) or not Board:IsValid(curr + DIR_VECTORS[i])) then
+					achCounter = achCounter + 1
+				end
 				ret:AddDamage(damage)
 			end
 			local previewDamage = SpaceDamage(p2 + DIR_VECTORS[(dir+2)%4], 1, (dir+2)%4)
 			previewDamage.iFire = 1
 			weaponPreview:AddDamage(previewDamage)
 		end
-		
 	end
-	
+	if achCounter >= 4 then ret:AddScript("completeEngineOfDestruction()") end
 	return ret
 end	
 
@@ -117,6 +131,7 @@ function Meta_DrakeWeapon:GetFinalEffect(p1, p2, p3)
 	local dir = GetDirection(p2-p1)
 	local toCrush = Board:GetPawn(p3)
 	local dist = p1:Manhattan(p3)
+	local achCounter = 1
 	local move = PointList()
 	move:push_back(p1)
 	move:push_back(p3)
@@ -129,18 +144,25 @@ function Meta_DrakeWeapon:GetFinalEffect(p1, p2, p3)
 	ret:AddBounce(p3 + DIR_VECTORS[dir],5)
 	if self.Impact then
 		for i = DIR_START, DIR_END do
-			local damage = SpaceDamage(p3 + DIR_VECTORS[i], 0, i)
+			local curr = p3 + DIR_VECTORS[i]
+			local damage = SpaceDamage(curr, 0, i)
 			if i == dir then 
 				damage.iDamage = 1 
 				damage.iPush = DIR_NONE 
 			else
-				damage.sAnimation = "airpush_"..dir
+				damage.sAnimation = "airpush_"..i
 			end
-			if i ~= (dir+2)%4 or dist > 2 then ret:AddDamage(damage) end
+			if i ~= (dir+2)%4 or dist > 2 then 
+				if Board:GetPawn(curr) and not Board:GetPawn(curr):IsGuarding() and not (Board:IsBlocked(curr + DIR_VECTORS[i], PATH_PROJECTILE) or not Board:IsValid(curr + DIR_VECTORS[i])) then
+					achCounter = achCounter + 1
+				end
+				ret:AddDamage(damage) 
+			end
 		end
 	else
 		ret:AddDamage(SpaceDamage(p3 + DIR_VECTORS[dir], 1))
 	end
+	if achCounter >= 4 then ret:AddScript("completeEngineOfDestruction()") end
 	return ret
 end	
 
