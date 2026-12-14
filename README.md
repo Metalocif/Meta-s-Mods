@@ -8,6 +8,8 @@ Adds a massive amount of content.
 - Ancient Draconids: Weapons have different effects in melee and at range. Eat Vek and spew their remains.
 - Eldritch Automatons: Position your mechs carefully to expose your pilots to the Insanity status effect, which alters their weapons. Deploy an army of tentacles and brainwash Vek.
 - Gurren Lagann: Boost your entire team and manage your ammunition carefully. Do the impossible!
+- Gravekeepers: Use simple weapons and phase into mountains or buildings.
+- B-Side Squads: Remixed vanilla squads using various modded mechanics.
 
 # Enemies
 - Blob Pack: adds more gooey enemies to the game, including the Titanic Goo, a boss that occupies four tiles.
