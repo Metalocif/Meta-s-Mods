@@ -29,6 +29,7 @@ ANIMS.StatusBlind = ANIMS.StatusBase:new{ Image = "libs/status/blind.png"}
 ANIMS.StatusBloodthirsty = ANIMS.StatusBase:new{ Image = "libs/status/bloodthirsty.png"}
 ANIMS.StatusBonded = ANIMS.StatusBase:new{ Image = "libs/status/bonded.png"}
 ANIMS.StatusBondedOff = ANIMS.StatusBase:new{ Image = "libs/status/bonded_off.png"}
+ANIMS.StatusBrood = ANIMS.StatusBase:new{ Image = "libs/status/brood_icon.png"}
 ANIMS.StatusChill = ANIMS.StatusBase:new{ Image = "libs/status/chill.png", PosX = -10}
 ANIMS.StatusConfusion = ANIMS.StatusBase:new{ Image = "libs/status/confusion.png", NumFrames = 2, Time = 0.5}
 ANIMS.StatusDreadful = ANIMS.StatusBase:new{ Image = "libs/status/dreadful_icon.png"}
@@ -53,7 +54,7 @@ ANIMS.StatusRegen = ANIMS.StatusBase:new{ Image = "libs/status/regen_icon.png"}
 ANIMS.StatusReactive = ANIMS.StatusBase:new{ Image = "libs/status/reactive.png", PosX = -7, PosY = 15}
 ANIMS.StatusRepulsive = ANIMS.StatusBase:new{ Image = "libs/status/repulsive_icon.png", PosX = -7, PosY = 15}
 ANIMS.StatusRooted = ANIMS.StatusBase:new{ Image = "libs/status/rooted_icon.png", PosX = -7, PosY = 15}
-ANIMS.StatusTargeted = ANIMS.StatusBase:new{ Image = "libs/status/targeted.png"}
+ANIMS.StatusTargeted = ANIMS.StatusBase:new{ Image = "libs/status/targeted_icon.png"}
 ANIMS.StatusTough = ANIMS.StatusBase:new{ Image = "libs/status/tough_icon.png"}
 ANIMS.StatusToxin = ANIMS.StatusBase:new{ Image = "libs/status/toxin.png", NumFrames = 6, Time = 0.15}
 ANIMS.StatusWeaken = ANIMS.StatusBase:new{ Image = "libs/status/weaken.png", PosX = -15, NumFrames = 6, Time = 0.1}
@@ -80,6 +81,9 @@ Location["libs/status/bloodthirsty_icon_remove.png"] = Point(-5,0)
 
 Location["libs/status/bonded_icon.png"] = Point(-5,0)
 Location["libs/status/bonded_icon_remove.png"] = Point(-5,0)
+
+Location["libs/status/brood_icon.png"] = Point(-5,0)
+Location["libs/status/brood_icon_remove.png"] = Point(-5,0)
 
 Location["libs/status/chill_icon.png"] = Point(-5,0)
 Location["libs/status/chill_icon_remove.png"] = Point(-5,0)
@@ -329,6 +333,15 @@ mt.__newindex = function(SpaceDamageInstance, key, value)
 		else
 			SpaceDamageInstance.sImageMark = "libs/status/bonded_icon_remove.png"
 			SpaceDamageInstance.sScript = string.format("Status.RemoveStatus(%s, %q)", id, "Bonded")
+		end
+        return
+	elseif key == "iBrood" then
+		if value and value ~= STATUS_REMOVE then
+			SpaceDamageInstance.sImageMark = "libs/status/brood_icon.png"
+			SpaceDamageInstance.sScript = string.format("Status.ApplyBrood(%s, %q)", id, value)
+		else
+			SpaceDamageInstance.sImageMark = "libs/status/brood_icon_remove.png"
+			SpaceDamageInstance.sScript = string.format("Status.RemoveStatus(%s, %q)", id, "Brood")
 		end
         return
 	elseif key == "iChill" or key == "iChilled" then
@@ -802,6 +815,17 @@ function Status.ApplyBonded(id)
 	CustomAnim:rem(id, "StatusBondedOff")	--that way applying the status refreshes it
 end
 
+function Status.ApplyBrood(id, value)
+	local pawn = Board:GetPawn(id)
+	if not pawn then return end
+	local mission = GetCurrentMission()
+	if not mission then return end
+	if Status.IsImmuneTo(pawn, "Brood") then return end
+	mission.BroodTable[id] = value
+	CustomAnim:add(id, "StatusBrood")
+end
+
+
 function Status.ApplyChill(id, clearQueued)
 	local pawn = Board:GetPawn(id)
 	if not pawn then return end
@@ -1018,6 +1042,23 @@ function Status.ApplyNecrosis(id)
 	CustomAnim:add(id, "StatusNecrosis")
 end
 
+local function TriggerPowderExplosion(point, amount)
+    local ret = SkillEffect()
+	amount = amount or 1	
+	if not point then return end
+    local center = SpaceDamage(point, amount)
+    center.sAnimation = "ExploAir"..amount
+    ret:AddDamage(center)
+
+    for i = DIR_START, DIR_END do
+        local damage = SpaceDamage(point + DIR_VECTORS[i], amount)
+        damage.sAnimation = "explopush"..amount.."_"..i
+        ret:AddDamage(damage)
+    end
+
+    Board:AddEffect(ret)
+end
+
 function Status.ApplyPowder(id)
 	local pawn, point
 	if type(id) == "number" then
@@ -1031,15 +1072,7 @@ function Status.ApplyPowder(id)
 	
 	local ret = SkillEffect()
 	if point and Board:IsFire(point) then
-		local explosionDamage = SpaceDamage(point, 1)
-		explosionDamage.sAnimation = "ExploAir1"
-		ret:AddDamage(explosionDamage)
-		for i = DIR_START, DIR_END do
-			local damage = SpaceDamage(point+DIR_VECTORS[i], 1)
-			damage.sAnimation = "explopush1_"..i
-			ret:AddDamage(damage)
-		end
-		Board:AddEffect(ret)
+		TriggerPowderExplosion(point)
 	elseif pawn then
 		if Status.IsImmuneTo(pawn, "Powder") then return end
 		if pawn:IsFire() then return end
@@ -1368,7 +1401,7 @@ end
 
 function Status.List(pawn)
 	if pawn == nil then
-		return {"Amplifier","Alluring","Blind","Bloodthirsty","Bonded","Chill","Confusion","Dodge","Doom","Oppression","Dreadful","Dry","Glory","Guardian","Gunk","Hemorrhage","Infested","LeechSeed","Necrosis","Powder","Reactive","Repulsive","Regen","Rooted","Shatterburst","Shocked","Sleep","Targeted","Tough","Toxin","Weaken","Wet","Insanity"}
+		return {"Amplifier","Alluring","Blind","Bloodthirsty","Bonded","Brood","Chill","Confusion","Dodge","Doom","Oppression","Dreadful","Dry","Glory","Guardian","Gunk","Hemorrhage","Infested","LeechSeed","Necrosis","Powder","Reactive","Repulsive","Regen","Rooted","Shatterburst","Shocked","Sleep","Targeted","Tough","Toxin","Weaken","Wet","Insanity"}
 	end
 	if type(pawn) == "string" then
 		if pawn == "Buffs" then
@@ -1791,6 +1824,7 @@ local function InstallStatusHooks()
 			if status == "Blind" then statusDesc = "Makes units unable to target beyond two tiles ("..mission.BlindTable[id].." turns left)." end
 			if status == "Bloodthirsty" then statusDesc = "Bloodthirsty Vek will prioritize enemies over buildings." end
 			if status == "Bonded" then statusDesc = "Bonded units will take 1 damage when other bonded units take damage. Can trigger once per turn." end
+			if status == "Brood" then statusDesc = "Spawns a unit (".._G[mission.BroodTable[id]].Name..") on death." end
 			if status == "Chill" then statusDesc = "Chilled units will become frozen when chilled again. Chill + Wet also freezes. Removed when frozen or on fire." end
 			if status == "Confusion" then 
 				if pawn:GetTeam() == TEAM_ENEMY then
@@ -1916,19 +1950,29 @@ local function InstallStatusHooks()
 			Status.RemoveStatus(id, "Wet")
 		end
 		if mission.PowderTable[id] then
-			Status.RemoveStatus(id, "Powder")
-			
-			local amount = 1
-			if mission.DryTable[id] ~= nil then
-				amount = 2
-				Status.RemoveStatus(id, "Dry")
-			end
-			Board:DamageSpace(SpaceDamage(point, amount))
-			Board:AddAnimation(point, "ExploAir"..amount, 1)
-			for i = DIR_START, DIR_END do
-				Board:DamageSpace(SpaceDamage(point + DIR_VECTORS[i], 1))
-				Board:AddAnimation(point, "explopush"..amount.."_"..i, 1)
-			end
+			local scheduledMission = mission
+			modApi:conditionalHook(
+				function()
+					return GetCurrentMission() ~= scheduledMission or not Board:IsBusy()
+				end,
+				function()
+					if GetCurrentMission() ~= scheduledMission then return end
+
+					local current = Board:GetPawn(id)
+					if not current then return end
+					if not current:IsFire() or current:IsIgnoreFire() then return end
+					if not Status.GetStatus(id, "Powder") then return end
+
+					local amount = 1
+					if Status.GetStatus(id, "Dry") then
+						amount = 2
+						Status.RemoveStatus(id, "Dry")
+					end
+
+					Status.RemoveStatus(id, "Powder")
+					TriggerPowderExplosion(current:GetSpace(), amount)
+				end
+			)
 		elseif mission.DryTable[id] ~= nil then
 			Board:DamageSpace(SpaceDamage(point, 1))
 			Status.RemoveStatus(id, "Dry")
@@ -2013,9 +2057,13 @@ local function InstallStatusHooks()
 		end
 		Status.RemoveStatus(id, "Sleep")
 	end)
-	modapiext:addPawnKilledHook(function(mission, pawn)					--oppression, refresh overheal
+	modapiext:addPawnKilledHook(function(mission, pawn)					--brood, oppression, refresh overheal
 		if not (mission and pawn) then return end
 		local id = pawn:GetId()
+		if mission.BroodTable[id] ~= nil then
+			LOG(mission.BroodTable[id])
+			Board:AddPawn(mission.BroodTable[id], pawn:GetSpace())
+		end
 		if mission.OppressionTable[id] ~= nil then
 			local damage = SpaceDamage(pawn:GetSpace(), DAMAGE_DEATH)
 			damage.sAnimation = "tentacles"
@@ -2386,10 +2434,9 @@ local function InstallStatusHooks()
 			local target = Board:GetPawn(fx.loc)
 			if target then
 				local id = target:GetId()
-				if (target:IsFire() or (Board:GetTerrain(fx.loc) == TERRAIN_FOREST and fx.iDamage > 0 and fx.iDamage ~= DAMAGE_ZERO))
+				if (target:IsFire() or (Board:GetTerrain(fx.loc) == TERRAIN_FOREST and fx.iDamage > 0 and fx.iDamage ~= DAMAGE_ZERO and not target:IsIgnoreFire()))
 				and string.find(fx.sScript, "ApplyPowder") and not Status.IsImmuneTo(id, "Powder") then
 					local amount = 1
-					-- ret:AddDamage(SpaceDamage(fx.loc, amount))
 					fx.iDamage = fx.iDamage + amount
 					if fx.sAnimation == "" then fx.sAnimation = "ExploAir"..amount end
 					for i = DIR_START, DIR_END do
@@ -2400,13 +2447,22 @@ local function InstallStatusHooks()
 				elseif Status.GetStatus(id, "Powder") and fx.iFire == 1 and not target:IsIgnoreFire() then
 					local amount = 1
 					if Status.GetStatus(id, "Dry") then amount = 2 end
-					-- ret:AddDamage(SpaceDamage(fx.loc, amount))
 					fx.iDamage = fx.iDamage + amount
 					if fx.sAnimation == "" then fx.sAnimation = "ExploAir"..amount end
 					for i = DIR_START, DIR_END do
 						local damage = SpaceDamage(fx.loc+DIR_VECTORS[i], amount)
 						damage.sAnimation = "explopush"..amount.."_"..i
 						skillEffect:AddDamage(damage)
+					end
+					local removePowder = SpaceDamage(fx.loc)
+					removePowder.iPowder = STATUS_REMOVE
+					removePowder.bHide = true
+					skillEffect:AddDamage(removePowder)
+					if amount == 2 then
+						local removeDry = SpaceDamage(fx.loc)
+						removeDry.iDry = STATUS_REMOVE
+						removeDry.bHide = true
+						skillEffect:AddDamage(removeDry)
 					end
 				elseif target:IsAcid() and string.find(fx.sScript, "ApplyReactive") and not Status.IsImmuneTo(id, "Reactive") then
 					fx.iAcid = EFFECT_REMOVE
@@ -2433,7 +2489,8 @@ local function InstallStatusHooks()
 			else
 				if (Board:IsFire(fx.loc) or (Board:GetTerrain(fx.loc) == TERRAIN_FOREST and fx.iDamage > 0 and fx.iDamage ~= DAMAGE_ZERO))
 				and string.find(fx.sScript, "ApplyPowder") then
-					fx.iDamage = fx.iDamage + 1
+					if fx.iDamage > 0 and fx.iDamage ~= DAMAGE_ZERO then fx.iDamage = fx.iDamage + 1 else fx.iDamage = 1 end
+					fx.sScript = ""
 					if fx.sAnimation == "" then fx.sAnimation = "ExploAir1" end
 					for i = DIR_START, DIR_END do
 						local damage = SpaceDamage(fx.loc+DIR_VECTORS[i], 1)
