@@ -35,8 +35,8 @@ Meta_WyvernWeapon = Skill:new{
 	Push = 1,
 	PowerCost = 0,
 	Upgrades = 2,
-	UpgradeList = { "+1 Damage",  "+1 Damage"  },
-	UpgradeCost = { 2 , 3 },
+	UpgradeList = { "+1 Melee Damage",  "+1 Damage"  },
+	UpgradeCost = { 2, 3 },
 	TipImage = {
 		Unit = Point(2,3),
 		Second_Origin=Point(2,3),
@@ -235,6 +235,6 @@ function Meta_WyvernWeapon:GetFinalEffect(p1, p2, p3, remainingShots)
 	return ret
 end	
 
-Meta_WyvernWeapon_A = Meta_WyvernWeapon:new{UpgradeDescription = "Increases damage by 1.",Damage = 3,MinDamage = 2,Self = "Meta_WyvernWeapon_A",}
+Meta_WyvernWeapon_A = Meta_WyvernWeapon:new{UpgradeDescription = "Increases melee damage by 1.",Damage = 3,MinDamage = 1,Self = "Meta_WyvernWeapon_A",}
 Meta_WyvernWeapon_B = Meta_WyvernWeapon:new{UpgradeDescription = "Increases damage by 1.",Damage = 3,MinDamage = 2,Self = "Meta_WyvernWeapon_B",}
-Meta_WyvernWeapon_AB = Meta_WyvernWeapon:new{Damage = 4,MinDamage = 3,Self = "Meta_WyvernWeapon_AB",}
+Meta_WyvernWeapon_AB = Meta_WyvernWeapon:new{Damage = 4,MinDamage = 2,Self = "Meta_WyvernWeapon_AB",}
