@@ -1,6 +1,6 @@
 
 ---------------------------------------------------------------------
--- Status effects v2.1.1 - code library
+-- Status effects v2.1.2 - code library
 ---------------------------------------------------------------------
 -- A library that adds status effects to the game. Weapons and pilot skills can apply status effects.
 -- See the wiki for info: https://github.com/Metalocif/Meta-s-Mods/wiki/Status-Library
@@ -12,7 +12,7 @@
 -- These typically check whether a pawn with the given ID exists and whether a mission is ongoing, then adds the ID to the status' table and an animation.
 -- These tables are checked when relevant in the hooks below.
 
-local VERSION = "2.1.1"
+local VERSION = "2.1.2"
 
 local isNewerVersion = false
     or Status == nil             -- First time loading
