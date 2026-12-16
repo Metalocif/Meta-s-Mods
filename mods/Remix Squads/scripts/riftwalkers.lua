@@ -15,6 +15,7 @@ local function RiftwalkerGetSecondTargetArea(p1, p2)
 	if not Board then return ret end
 	local flag = false
 	local mover = Board:GetPawn(p1)
+	if not mover then return ret end
 	for i = DIR_START, DIR_END do
 		local curr = p2 + DIR_VECTORS[i]
 		if Board:GetPawn(curr) and Board:GetPawn(curr):IsMech() and curr ~= p1 then flag = true end
@@ -30,11 +31,11 @@ end
 
 local function RiftwalkerMoveFinalEffect(p1,p2,p3)
 	local ret = SkillEffect()
-	local direction = GetDirection(p3 - p2)
 	local mover = Board:GetPawn(p1)
 	if p2 == p3 then
 		ret:AddMove(Board:GetPath(p1, p2, mover:GetPathProf()), FULL_DELAY)
 	else
+		local direction = GetDirection(p3 - p2)
 		ret:AddTeleport(p1,p2, FULL_DELAY)
 		ret:AddDamage(SpaceDamage(p3, 0, direction))
 		if mover and Board:GetPawn(p3) and not Board:GetPawn(p3):IsGuarding() then
@@ -102,11 +103,13 @@ function Prime_PunchmechRemix:GetSkillEffect(p1, p2)
 		ret:AddTeleport(p1,p2, FULL_DELAY)
 	else
 		ret:AddMelee(p1, damage)
-		local delay = Board:IsPawnSpace(p2) and 0 or 0.5
-		ret:AddTeleport(p1,p2, delay)
-		
-		if delay ~= 0.5 then
-			ret:AddTeleport(p2,p1, FULL_DELAY)
+		if Board:GetTerrain(p2) ~= TERRAIN_BUILDING and Board:GetTerrain(p2) ~= TERRAIN_MOUNTAIN then
+			local delay = Board:IsPawnSpace(p2) and 0 or 0.5
+			ret:AddTeleport(p1,p2, delay)
+			
+			if delay ~= 0.5 then
+				ret:AddTeleport(p2,p1, FULL_DELAY)
+			end
 		end
 	end
 	return ret
@@ -115,8 +118,8 @@ end
 function Prime_PunchmechRemix:GetSecondTargetArea(p1, p2)
 	local ret = PointList()
 	for i = DIR_START, DIR_END do
-			ret:push_back(p2+DIR_VECTORS[i])
-		end
+		ret:push_back(p2+DIR_VECTORS[i])
+	end
 	return ret
 end	
 
@@ -130,11 +133,10 @@ function Prime_PunchmechRemix:GetFinalEffect(p1, p2, p3)
 		
 	ret:AddTeleport(p1,p2, FULL_DELAY)
 	ret:AddMelee(p2, damage)
-	local delay = Board:IsPawnSpace(p3) and 0 or 0.5
-	ret:AddTeleport(p2,p3, delay)
-	
-	if delay ~= 0.5 then
-		ret:AddTeleport(p3,p2, FULL_DELAY)
+	if Board:GetTerrain(p3) ~= TERRAIN_BUILDING and Board:GetTerrain(p3) ~= TERRAIN_MOUNTAIN then
+		local delay = Board:IsPawnSpace(p3) and 0 or 0.5
+		ret:AddTeleport(p2,p3, delay)
+		if delay ~= 0.5 then ret:AddTeleport(p3,p2, FULL_DELAY) end
 	end
 	return ret
 end	
@@ -160,7 +162,6 @@ Brute_TankmechRemix = Skill:new	{
 	Name = "Libra Cannon",
 	Description = "Fire a powerful projectile that damages its target and exchanges its position with the user.\nPassive: when moving, can teleport next to another mech and push an adjacent tile.",
 	Class = "Brute",
-	Damage = 1,
 	Icon = "weapons/brute_tankmech.png",
 	Explo = "explopush1_",
 	Sound = "/general/combat/explode_small",
@@ -183,25 +184,23 @@ Brute_TankmechRemix = Skill:new	{
 function Brute_TankmechRemix:GetSkillEffect(p1, p2)
 	local ret = SkillEffect()
 	local direction = GetDirection(p2 - p1)
-	local target = GetProjectileEnd(p1,p2,pathing)  
+	local target = GetProjectileEnd(p1,p2,PATH_PROJECTILE)  
 	local damage = SpaceDamage(target, self.Damage)
 	damage.sAnimation = self.Explo..direction
 	ret:AddProjectile(damage, "effects/shot_mechtank")
-	
-	local delay = Board:IsPawnSpace(target) and 0 or 0.5
-	if (Board:IsPawnSpace(target) and not Board:GetPawn(target):IsGuarding()) or not Board:IsBlocked(target, PATH_PROJECTILE) then 
-		ret:AddTeleport(p1,target, delay)
-		ret:AddTeleport(target,p1, FULL_DELAY)
+	if Board:GetTerrain(target) ~= TERRAIN_BUILDING and Board:GetTerrain(target) ~= TERRAIN_MOUNTAIN then
+		local delay = Board:IsPawnSpace(target) and 0 or 0.5
+		if (Board:IsPawnSpace(target) and not Board:GetPawn(target):IsGuarding()) or not Board:IsBlocked(target, PATH_PROJECTILE) then 
+			ret:AddTeleport(p1,target, delay)
+			ret:AddTeleport(target,p1, FULL_DELAY)
+		end
 	end
 	return ret
 end	
 
-			
 Brute_TankmechRemix_A = Brute_TankmechRemix:new{ UpgradeDescription="Increases damage by 1.", Damage = 2,}
 Brute_TankmechRemix_B = Brute_TankmechRemix:new{UpgradeDescription="Increases damage by 1.",Damage = 2,}
 Brute_TankmechRemix_AB = Brute_TankmechRemix:new{Damage = 3,Explo = "explopush2_",}
-
-
 
 
 Ranged_ArtillerymechRemix = ArtilleryDefault:new{
@@ -252,7 +251,11 @@ function Ranged_ArtillerymechRemix:GetSkillEffect(p1, p2)
 	for i = DIR_START, DIR_END do
 		local curr = p2 + DIR_VECTORS[i]
 		local opposite = p2 - DIR_VECTORS[i]
-		if Board:GetPawn(curr) and (not Board:GetPawn(curr):IsGuarding()) and (Board:IsPawnSpace(opposite) or not Board:IsBlocked(opposite, PATH_PROJECTILE)) then ret:AddTeleport(curr,opposite, 0) end
+		if Board:GetPawn(curr) and (not Board:GetPawn(curr):IsGuarding()) and not (Board:GetPawn(opposite) and Board:GetPawn(opposite):IsGuarding()) and 
+		(Board:IsPawnSpace(opposite) or not Board:IsBlocked(opposite, PATH_PROJECTILE)) and
+		Board:IsValid(opposite) then 
+			ret:AddTeleport(curr,opposite, 0) 
+		end
 	end
 	return ret
 end
