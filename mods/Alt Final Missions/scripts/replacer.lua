@@ -887,12 +887,15 @@ local function EVENT_onModsLoaded()
 			if Game:GetTeamTurn() == TEAM_ENEMY then
 				modApi:conditionalHook(
 					function()						--wait until Vek have spawned, so queen is added after them
+						if not GetCurrentMission() then return true end
+						if Board == nil then return false end
 						for _, p in ipairs(Board) do
 							if Board:IsSpawning(p) then return false end
 						end
 						return true
 					end,
 					function()						--add queen to the board
+						if not GetCurrentMission() then return end
 						local tile = queen:GetSpace()
 						Board:RemovePawn(queen)
 						Board:AddPawn(queen, tile)
