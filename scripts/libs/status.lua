@@ -1726,7 +1726,7 @@ local function DoTurnStartStatus(mission, wasResetTurn)					--this is for status
 			elseif pawn:IsDead() then
 				Status.RemoveStatus(id, "Toxin")
 			elseif pawn:IsDamaged() then
-				local missingHP = pawn:GetMaxHealth() - pawn:GetHealth()
+				local missingHP = math.max(pawn:GetMaxHealth() - pawn:GetHealth(), 3)
 				Board:Ping(pawn:GetSpace(), GL_Color(100, 200, 100))
 				Board:AddAlert(pawn:GetSpace(), "Toxin Damage")
 				if pawn:GetHealth() <= missingHP then
@@ -1906,7 +1906,7 @@ local function InstallStatusHooks()
 				if mission.ToughHealingTable and mission.ToughHealingTable[id] and mission.ToughHealingTable[id] > 0 then statusDesc = statusDesc.." ("..mission.ToughHealingTable[id].." healing stored)" end
 				statusDesc = statusDesc.."."
 			end
-			if status == "Toxin" then statusDesc = "After its turn, a unit with Toxin takes damage equal to its missing health; if this kills, adjacent units are applied Toxin. Removed by A.C.I.D. and healing." end
+			if status == "Toxin" then statusDesc = "After its turn, a unit with Toxin takes damage equal to its missing health (max 3); if this kills, adjacent units are applied Toxin. Removed by A.C.I.D. and healing." end
 			if status == "Weaken" then
 				local amount = tonumber(string.sub(pawn:GetWeaponBaseType(1),1,1))
 				statusDesc = "Lowers damage dealt by "..amount.."."
