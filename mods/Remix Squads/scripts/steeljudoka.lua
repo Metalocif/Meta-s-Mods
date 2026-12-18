@@ -24,7 +24,6 @@ end
 
 local function JudokaMoveFinalEffect(p1,p2,p3)
 	local ret = SkillEffect()
-	local direction = GetDirection(p3 - p2)
 	local mover = Board:GetPawn(p1)
 	if p2 == p3 then
 		ret:AddMove(Board:GetPath(p1, p2, mover:GetPathProf()), FULL_DELAY)
@@ -75,8 +74,8 @@ function Prime_ShiftRemix:GetTargetArea(point)
 		ret:push_back(point+DIR_VECTORS[i])
 		ret:push_back(point+DIR_VECTORS[i]*2)
 		if self.Throw then
-			ret:push_back(point+DIR_VECTORS[i]*2+DIR_VECTORS[(i+1)%4])
-			ret:push_back(point+DIR_VECTORS[i]*2+DIR_VECTORS[(i-1)%4])
+			if not Board:IsBlocked(point+DIR_VECTORS[i]*2+DIR_VECTORS[(i+1)%4], PATH_GROUND) then ret:push_back(point+DIR_VECTORS[i]*2+DIR_VECTORS[(i+1)%4]) end
+			if not Board:IsBlocked(point+DIR_VECTORS[i]*2+DIR_VECTORS[(i+1)%4], PATH_GROUND) then ret:push_back(point+DIR_VECTORS[i]*2+DIR_VECTORS[(i-1)%4]) end
 		end
 	end
 	return ret
@@ -287,10 +286,10 @@ function Science_GravwellRemix:GetSkillEffect(p1,p2)
 	
 	if Board:GetTerrain(p2) == TERRAIN_HOLE or Board:GetTerrain(p2) == TERRAIN_WATER or Board:GetTerrain(p2) == TERRAIN_LAVA then
 		damage.sImageMark = "combat/icons/icon_kill.png"
-		damage.sScript = string.format("Board:GetPawn(%s):Kill(true)", p2:GetString())
+		if Board:GetPawn(p2) then damage.sScript = string.format("Board:GetPawn(%s):Kill(true)", p2:GetString()) end
 	elseif Board:GetTerrain(p2) == TERRAIN_ICE or Board:IsCracked(p2) then
 		damage.iTerrain = TERRAIN_HOLE
-		damage.sScript = string.format("Board:GetPawn(%s):Kill(true)", p2:GetString())
+		if Board:GetPawn(p2) then damage.sScript = string.format("Board:GetPawn(%s):Kill(true)", p2:GetString()) end
 	else
 		damage.iWeak = self.Weaken
 		damage.iCrack = self.Crack
