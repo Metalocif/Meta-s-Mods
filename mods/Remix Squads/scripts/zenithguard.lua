@@ -231,6 +231,7 @@ function Science_PullmechRemix:GetSkillEffect(p1,p2)
 		
 		local damage2 = SpaceDamage(target2, self.Damage, GetDirection(p1 - p2))
 		damage.iShield = self.Shield
+		damage2.iShield = self.Shield
 		ret:AddProjectile(target, damage2,"effects/shot_pull", NO_DELAY)
 		
 		local temp = target
