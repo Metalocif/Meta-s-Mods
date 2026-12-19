@@ -59,7 +59,7 @@ Meta_nestedgooAtk1_StarfishAtk = Skill:new{
 }
 
 function Meta_nestedgooAtk1_StarfishAtk:GetTargetArea(point)
-	ret = PointList()
+	local ret = PointList()
 	for i = DIR_START, DIR_END do
 		local curr = point + DIR_VECTORS[i]
 		ret:push_back(curr)
@@ -79,7 +79,7 @@ function Meta_nestedgooAtk1_StarfishAtk:GetSkillEffect(p1,p2)
 		local gunkedPawn = Board:GetPawn(curr)
 		if gunkedPawn and Status.GetStatus(gunkedPawn:GetId(), "Gunk") then
 			ret:AddScript(string.format("Status.HealFromGunk(%s)", blob:GetId()))
-			ret:AddScript(string.format("Status.RemoveStatus(%s, Gunk)", gunkedPawn:GetId()))
+			ret:AddScript(string.format([[Status.RemoveStatus(%s, "Gunk")]], gunkedPawn:GetId()))
 		end
 	end
 	
@@ -94,7 +94,7 @@ function Meta_nestedgooAtk1_StarfishAtk:GetSkillEffect(p1,p2)
 		local gunkedPawn = Board:GetPawn(p2)
 		if gunkedPawn and Status.GetStatus(gunkedPawn:GetId(), "Gunk") then
 			ret:AddQueuedScript(string.format("Status.HealFromGunk(%s)", blob:GetId()))
-			ret:AddQueuedScript(string.format("Status.RemoveStatus(%s, Gunk)", gunkedPawn:GetId()))
+			ret:AddQueuedScript(string.format([[Status.RemoveStatus(%s, "Gunk")]], gunkedPawn:GetId()))
 		end
 		local damage = SpaceDamage(p2, self.Damage)
 		damage.sAnimation = "explogoomosquito_"..dir
@@ -106,7 +106,7 @@ function Meta_nestedgooAtk1_StarfishAtk:GetSkillEffect(p1,p2)
 		local gunkedPawn = Board:GetPawn(curr)
 		if gunkedPawn and Status.GetStatus(gunkedPawn:GetId(), "Gunk") then
 			ret:AddQueuedScript(string.format("Status.HealFromGunk(%s)", blob:GetId()))
-			ret:AddQueuedScript(string.format("Status.RemoveStatus(%s, Gunk)", gunkedPawn:GetId()))
+			ret:AddQueuedScript(string.format([[Status.RemoveStatus(%s, "Gunk")]], gunkedPawn:GetId()))
 		end
 		local damage = SpaceDamage(curr,self.Damage)
 		damage.sAnimation = "explogoostarfish_"..(dir+1)%4
@@ -117,7 +117,7 @@ function Meta_nestedgooAtk1_StarfishAtk:GetSkillEffect(p1,p2)
 		gunkedPawn = Board:GetPawn(curr)
 		if gunkedPawn and Status.GetStatus(gunkedPawn:GetId(), "Gunk") then
 			ret:AddQueuedScript(string.format("Status.HealFromGunk(%s)", blob:GetId()))
-			ret:AddQueuedScript(string.format("Status.RemoveStatus(%s, Gunk)", gunkedPawn:GetId()))
+			ret:AddQueuedScript(string.format([[Status.RemoveStatus(%s, "Gunk")]], gunkedPawn:GetId()))
 		end
 		damage = SpaceDamage(curr,self.Damage)
 		damage.sAnimation = "explogoostarfish_"..(dir+2)%4
@@ -152,18 +152,19 @@ function Meta_nestedgoo1:GetDeathEffect(point)
 	local ret = SkillEffect()
 	local pawn = Board:GetPawn(point)
 	local mission = GetCurrentMission()
+	if not mission then return ret end
 	if mission.Meta_GooAnims == nil then mission.Meta_GooAnims = {} end
 	if pawn and not (Board:IsTerrain(point, TERRAIN_WATER) or Board:IsTerrain(point, TERRAIN_HOLE) or Board:IsTerrain(point, TERRAIN_MOUNTAIN)) then
 		local anim = pawn:GetCustomAnim()
 		if anim == "" then anim = _G[pawn:GetType()].Image end
-		local tier
-		if anim == "Meta_nestedgoo1" then tier = 1 end
+		local tier = 1
 		if anim == "Meta_nestedgoo2" then tier = 2 end
 		if anim == "Meta_nestedgoo3" then tier = 3 end
 		if tier > 1 then
-			modApi:runLater(function() Board:GetPawn(point):SetCustomAnim("Meta_nestedgoo"..tier-1) end)
+			modApi:runLater(function() Board:GetPawn(pawn:GetId()):SetCustomAnim("Meta_nestedgoo"..tier-1) end)
 			mission.Meta_GooAnims[pawn:GetId()] = "Meta_nestedgoo"..tier-1
 			pawn:SetHealth(pawn:GetMaxHealth())
+			pawn:ClearQueued()
 		else
 			pawn:SetCorpse(false)
 		end
@@ -195,6 +196,7 @@ function Meta_nestedgoo2:GetDeathEffect(point)
 	local ret = SkillEffect()
 	local pawn = Board:GetPawn(point)
 	local mission = GetCurrentMission()
+	if not mission then return ret end
 	if mission.Meta_GooAnims == nil then mission.Meta_GooAnims = {} end
 	if pawn and not (Board:IsTerrain(point, TERRAIN_WATER) or Board:IsTerrain(point, TERRAIN_HOLE) or Board:IsTerrain(point, TERRAIN_MOUNTAIN)) then
 		local anim = pawn:GetCustomAnim()
@@ -204,9 +206,10 @@ function Meta_nestedgoo2:GetDeathEffect(point)
 		if anim == "Meta_nestedgoo2" then tier = 2 end
 		if anim == "Meta_nestedgoo3" then tier = 3 end
 		if tier > 1 then
-			modApi:runLater(function() Board:GetPawn(point):SetCustomAnim("Meta_nestedgoo"..tier-1) end)
+			modApi:runLater(function() Board:GetPawn(pawn:GetId()):SetCustomAnim("Meta_nestedgoo"..tier-1) end)
 			mission.Meta_GooAnims[pawn:GetId()] = "Meta_nestedgoo"..tier-1
 			pawn:SetHealth(pawn:GetMaxHealth())
+			pawn:ClearQueued()
 		else
 			pawn:SetCorpse(false)
 		end
