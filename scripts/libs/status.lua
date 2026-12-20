@@ -1247,7 +1247,7 @@ function Status.TriggerToxin(id, point)
 		end
 	end
 	if pawn then 
-		local missingHP = pawn:GetMaxHealth() - pawn:GetHealth()
+		local missingHP = math.min(pawn:GetMaxHealth() - pawn:GetHealth(), 3)
 		pawn:SetHealth(pawn:GetHealth() - missingHP)
 		Status.RemoveStatus(pawn:GetId(), "Toxin")
 	end
@@ -1726,7 +1726,7 @@ local function DoTurnStartStatus(mission, wasResetTurn)					--this is for status
 			elseif pawn:IsDead() then
 				Status.RemoveStatus(id, "Toxin")
 			elseif pawn:IsDamaged() then
-				local missingHP = math.max(pawn:GetMaxHealth() - pawn:GetHealth(), 3)
+				local missingHP = math.min(pawn:GetMaxHealth() - pawn:GetHealth(), 3)
 				Board:Ping(pawn:GetSpace(), GL_Color(100, 200, 100))
 				Board:AddAlert(pawn:GetSpace(), "Toxin Damage")
 				if pawn:GetHealth() <= missingHP then
