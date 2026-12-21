@@ -26,7 +26,7 @@ Mission_TitanicGooBoss = Mission_Boss:new{
 	BossPawn = "Meta_TitanicGooBoss",
 	GlobalSpawnMod = -2,
 	
-	Target = 0,
+	BossID = 0,
 	BossText = "Destroy the Titanic Goo"
 }
 
@@ -53,20 +53,20 @@ end
 
 
 function Mission_TitanicGooBoss:NextTurn() 
-	if Board:IsPawnAlive(self.Target) then
+	if Board:IsPawnAlive(self.BossID) then
 		local offsets = { Point(0, 0), Point(0, 1), Point(1, 0), Point(1, 1) }
-		local boss = Board:GetPawn(self.Target)
+		local boss = Board:GetPawn(self.BossID)
 		local tile = boss:GetSpace()
 		for _, offset in ipairs(offsets) do
 			local curr = tile + offset
-			if Board:IsSmoke(tile) then Board:SetSmoke(tile, false, true) end
+			if Board:IsSmoke(curr) then Board:SetSmoke(curr, false, true) end
 		end
 	end
 end
 
 function Mission_TitanicGooBoss:StartBoss()
 	local pawn = PAWN_FACTORY:CreatePawn("Meta_TitanicGooBoss")
-	self.Target = pawn:GetId()
+	self.BossID = pawn:GetId()
 	--we try to find a tile where the goo won't be on a mountain/building/pawn/spawning tiles/adjacent to a building
 	--every time we fail, we abandon a criterion
 	--AFAICT in testing it never failed even the first attempt, but you never know with modded maps and whatnot
@@ -136,8 +136,8 @@ function Mission_TitanicGooBoss:UpdateMission()
 	--so it would be very counterintuitive
 	--also helps prevents issues where forests that are not on the bottom-most tile look ugly because the front half sticks out
 	
-	if Board:IsPawnAlive(self.Target) then --and Game:GetTurnCount() >= 1 then
-		local pawn = Board:GetPawn(self.Target)
+	if Board:IsPawnAlive(self.BossID) then --and Game:GetTurnCount() >= 1 then
+		local pawn = Board:GetPawn(self.BossID)
 		local p1 = pawn:GetSpace()
 		pawn:SetFlying(true)			--for weapons that remove flying; I made one
 		local offsets = { Point(0, 0), Point(0, 1), Point(1, 0), Point(1, 1) }
@@ -171,7 +171,6 @@ Meta_TitanicGooBoss = {
 	Supermassive = true,	--uses a tweaked Tosx code to make it immune to holes/liquids
 	Flying = true,			--here for Tosx's code
 	IgnoreFlip = true,
-	IgnoreFire = true,		--there's a weird issue if you use SetFire(false) on an extra space
 	Image = "titanicgoo",
 	Name = "Titanic Goo",
 	ExtraSpaces = { Point(0,1), Point(1,0), Point(1,1) },			--chonky boy
@@ -199,6 +198,7 @@ end
 function Meta_TitanicGooBoss:GetDeathEffect(point)
 	--pawns with extra spaces don't apply acid to all their tiles on death, this fixes that
 	local pawn = Board:GetPawn(point)
+	if not pawn then return SkillEffect() end
 	if pawn:IsAcid() then
 		Board:SetAcid(point + Point(0, 1), true)
 		Board:SetAcid(point + Point(1, 0), true)
@@ -233,7 +233,7 @@ function Meta_TitanicGooAtk1:GetTargetArea(point)
 end
 
 function Meta_TitanicGooAtk1:GetSkillEffect(p1,p2)
-	ret = SkillEffect()
+	local ret = SkillEffect()
 	local dir = GetDirection(p2-p1)
 	local p3 
 	if dir == DIR_UP then
@@ -338,12 +338,13 @@ function Meta_TitanicGooAtk2:GetTargetArea(point)
 end
 
 function Meta_TitanicGooAtk2:GetSkillEffect(p1,p2)
-	ret = SkillEffect()
+	local ret = SkillEffect()
 	local user = Board:GetPawn(p1)
+	if not user then return ret end
 	local offsets = { Point(0, 0), Point(0, 1), Point(1, 0), Point(1, 1) }
 	for _, offset in ipairs(offsets) do
 		local curr = p1 + offset
-		if Board:IsSmoke(curr) and Board:GetPawn(p1) then Board:GetPawn(p1):ClearQueued() return ret end
+		if Board:IsSmoke(curr) then user:ClearQueued() return ret end
 	end
 	ret:AddQueuedScript(string.format("Board:GetPawn(%s):SetInvisible(true)", p1:GetString()))
 	ret:AddQueuedArtillery(SpaceDamage(p2, DAMAGE_DEATH), "effects/shotup_giganticgoo.png", PROJ_DELAY)
@@ -380,3 +381,38 @@ function Meta_TitanicGooAtk2:GetTargetScore(p1, p2)
 end
 
 easyEdit.bossList:get("archive"):addBoss("Mission_TitanicGooBoss")
+
+local function EVENT_onModsLoaded()
+	local function BlockFireOnTiles(skillEffect, key)
+		local foundFire = false
+		for _, fx in ipairs(extract_table(skillEffect[key])) do
+			local target = Board:GetPawn(fx.loc)
+			
+			if (target and target:GetType() == "Meta_TitanicGooBoss" and not target:IsDead()) then
+				if fx.iFire == EFFECT_CREATE then
+					fx.iFire = 0
+					fx.sImageMark = "combat/icons/icon_fire_glow.png"
+					foundFire = true
+				end
+			end
+		end
+		if foundFire then
+			if key == "effect" then
+				skillEffect:AddScript(string.format("Board:GetPawn(%s):SetFire(true)", GetCurrentMission().BossID))
+			else
+				skillEffect:AddQueuedScript(string.format("Board:GetPawn(%s):SetFire(true)", GetCurrentMission().BossID))
+			end
+		end
+	end
+	modapiext:addSkillBuildHook(function(mission, pawn, weaponId, p1, p2, skillEffect)
+		if not (mission and mission.BossPawn == "Meta_TitanicGooBoss") then return end
+		BlockFireOnTiles(skillEffect, "effect")
+		BlockFireOnTiles(skillEffect, "q_effect")
+	end)
+	modapiext:addFinalEffectBuildHook(function(mission, pawn, weaponId, p1, p2, p3, skillEffect)
+		if not (mission and mission.BossPawn == "Meta_TitanicGooBoss") then return end
+		BlockFireOnTiles(skillEffect, "effect")
+		BlockFireOnTiles(skillEffect, "q_effect")
+	end)
+end
+modApi.events.onModsLoaded:subscribe(EVENT_onModsLoaded)
