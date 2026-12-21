@@ -149,7 +149,9 @@ Prime_PunchmechRemix_A = Prime_PunchmechRemix:new{
 	TipImage = {
 		Unit = Point(2,4),
 		Enemy = Point(2,1),
-		Target = Point(2,1)
+		Target = Point(2,2),
+		Second_Click = Point(2,1),
+		Water = Point(2,2),
 	}
 }
 
