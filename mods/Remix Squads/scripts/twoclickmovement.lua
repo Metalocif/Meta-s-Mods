@@ -42,7 +42,10 @@ function Move:GetSkillEffect(p1, p2, ...)
 			if Board:GetPawn(curr) and Board:GetPawn(curr):IsMech() and Board:GetPawn(curr):GetId() ~= mover:GetId() then isMovingToFriendly = true end
 		end
 		if canWarpFromWeapon and isMovingToFriendly and Board:GetDistance(p1, p2, mover:GetPathProf()) > mover:GetMoveSpeed() then
-			ret:AddTeleport(p1, p2, FULL_DELAY)
+			local moverWasTeleporter = mover:IsTeleporter()
+			mover:SetTeleporter(true)
+			ret = oldMove(self, p1, p2, ...)
+			mover:SetTeleporter(moverWasTeleporter)
 			return ret
 		end
 	end

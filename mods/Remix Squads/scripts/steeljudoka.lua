@@ -26,9 +26,9 @@ local function JudokaMoveFinalEffect(p1,p2,p3)
 	local ret = SkillEffect()
 	local mover = Board:GetPawn(p1)
 	if p2 == p3 then
-		ret:AddMove(Board:GetPath(p1, p2, mover:GetPathProf()), FULL_DELAY)
+		return Move:GetSkillEffect(p1, p2)
 	else
-		ret:AddMove(Board:GetPath(p1, p2, mover:GetPathProf()), FULL_DELAY)
+		ret = Move:GetSkillEffect(p1, p2)
 		taunt.addTauntEffectSpace(ret, p3, p2, 0)
 		ret:AddScript("Board:GetPawn("..mover:GetId().."):ClearUndoMove()")
 	end

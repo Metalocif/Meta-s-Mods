@@ -21,7 +21,8 @@ local function RiftwalkerGetSecondTargetArea(p1, p2)
 		if Board:GetPawn(curr) and Board:GetPawn(curr):IsMech() and curr ~= p1 then flag = true end
 	end
 	if not flag then return ret end
-	if Board:GetDistance(p1, p2, mover:GetPathProf()) <= mover:GetMoveSpeed() then ret:push_back(p2) end
+	ret:push_back(p2)
+	-- if Board:GetDistance(p1, p2, mover:GetPathProf()) <= mover:GetMoveSpeed() then ret:push_back(p2) end
 	for i = DIR_START, DIR_END do
 		local curr = p2 + DIR_VECTORS[i]
 		if Board:GetPawn(curr) and curr ~= p1 then ret:push_back(curr) end
@@ -33,11 +34,16 @@ local function RiftwalkerMoveFinalEffect(p1,p2,p3)
 	local ret = SkillEffect()
 	local mover = Board:GetPawn(p1)
 	if p2 == p3 then
-		ret:AddMove(Board:GetPath(p1, p2, mover:GetPathProf()), FULL_DELAY)
+		return Move:GetSkillEffect(p1, p2)
 	else
 		local direction = GetDirection(p3 - p2)
-		ret:AddTeleport(p1,p2, FULL_DELAY)
-		ret:AddDamage(SpaceDamage(p3, 0, direction))
+		local moverWasTeleporter = mover:IsTeleporter()
+		mover:SetTeleporter(true)
+		ret = Move:GetSkillEffect(p1, p2)
+		mover:SetTeleporter(moverWasTeleporter)
+		local pushDamage = SpaceDamage(p3, 0, direction)
+		pushDamage.sAnimation = "airpush_"..direction
+		ret:AddDamage(pushDamage)
 		if mover and Board:GetPawn(p3) and not Board:GetPawn(p3):IsGuarding() then
 			ret:AddScript("Board:GetPawn("..mover:GetId().."):ClearUndoMove()")
 		end
