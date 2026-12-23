@@ -96,7 +96,7 @@ function this:init(mod)
 			local damage = SpaceDamage(p2, -1)
 			damage.iFire = EFFECT_REMOVE
 			damage.iAcid = EFFECT_REMOVE
-			damage.sScript = string.format("modApi:runLater(function() Board:GetPawn(%s):SetBoosted(true) end)", p2:GetString())
+			damage.sScript = string.format("modApi:runLater(function() if Board:GetPawn(%s) then Board:GetPawn(%s):SetBoosted(true) end end)", p2:GetString(), p2:GetString())
 			-- damage.sImageMark = "combat/icons/icon_boosted_glow.png"
 			ret:AddDamage(damage)
 		end
