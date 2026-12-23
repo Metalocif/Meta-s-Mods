@@ -82,12 +82,13 @@ Prime_PunchmechRemix = Skill:new{
 
 function Prime_PunchmechRemix:GetTargetArea(point)
 	local ret = PointList()
-	if not Board:GetPawn(point) then return ret end
-	if self.TwoClick then
-		local targets = extract_table(general_DiamondTarget(point, Board:GetPawn(point):GetMoveSpeed())) 
+	local user = Board:GetPawn(point)
+	if not user then return ret end
+	if self.TwoClick and not user:IsGrappled() then
+		local targets = extract_table(general_DiamondTarget(point, user:GetMoveSpeed())) 
 		for i = 1, #targets do
 			local curr = targets[i]
-			if not Board:IsBlocked(curr, Board:GetPawn(point):GetPathProf()) then ret:push_back(curr) end
+			if not Board:IsBlocked(curr, user:GetPathProf()) then ret:push_back(curr) end
 		end
 	else
 		for i = DIR_START, DIR_END do
@@ -100,12 +101,14 @@ end
 				
 function Prime_PunchmechRemix:GetSkillEffect(p1, p2)
 	local ret = SkillEffect()
+	local user = Board:GetPawn(p1)
+	if not user then return ret end
 	local direction = GetDirection(p2 - p1)
 
 	local damage = SpaceDamage(p2, self.Damage)
 	damage.sAnimation = "explopunch1_"..direction
 		
-    if self.TwoClick and p1:Manhattan(p2) > 1 then
+    if self.TwoClick and p1:Manhattan(p2) > 1 and not user:IsGrappled() then
 		ret:AddTeleport(p1,p2, FULL_DELAY)
 	else
 		ret:AddMelee(p1, damage)
@@ -121,8 +124,14 @@ function Prime_PunchmechRemix:GetSkillEffect(p1, p2)
 	return ret
 end	
 
+function Prime_PunchmechRemix:IsTwoClickException(p1, p2)
+	return Board:GetPawn(p1) and Board:GetPawn(p1):IsGrappled()
+end	
+
 function Prime_PunchmechRemix:GetSecondTargetArea(p1, p2)
 	local ret = PointList()
+	local user = Board:GetPawn(p1)
+	if not user or user:IsGrappled() then return ret end
 	for i = DIR_START, DIR_END do
 		ret:push_back(p2+DIR_VECTORS[i])
 	end
