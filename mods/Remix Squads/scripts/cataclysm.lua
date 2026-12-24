@@ -258,7 +258,7 @@ Ranged_CrackRemix = Skill:new{
 	},
 }
 
-Prime_TC_PuntRemix_A = Ranged_CrackRemix:new{ UpgradeDescription = "Increases damage by 1.", Damage = 2,}
+Ranged_CrackRemix_A = Ranged_CrackRemix:new{ UpgradeDescription = "Increases damage by 1.", Damage = 2,}
 
 function Ranged_CrackRemix:GetTargetArea(point)
 	local ret = PointList()
