@@ -113,7 +113,7 @@ Science_RepulseRemix = Skill:new{
 	Rarity = 3,
 	Name = "Pressure Pulse",
 	Description = "Apply Repulsive to all units in an area, pushing smoke away from the central point.",
-	Damage = 1,
+	Damage = 0,
 	PathSize = 1,
 	PowerCost = 0,
 	Upgrades = 2,
@@ -143,14 +143,17 @@ end
 
 function Science_RepulseRemix:GetSkillEffect(p1, p2)
 	local ret = SkillEffect()
-	local locations = { p2, p2 + DIR_VECTORS[DIR_DOWN], p2 + DIR_VECTORS[DIR_UP], p2 + DIR_VECTORS[DIR_LEFT], p2 + DIR_VECTORS[DIR_RIGHT] }
-	for i = 1, #locations do
-		local curr = locations[i]
+	local centerDamage = SpaceDamage(p2, DAMAGE_ZERO)
+	if Board:GetPawn(p2) then centerDamage.iRepulsive = 0 end
+	ret:AddDamage(centerDamage)
+	
+	for dir = DIR_START, DIR_END do
+		local curr = p2 + DIR_VECTORS[dir]
+		local damage = SpaceDamage(curr, DAMAGE_ZERO)
 		if Board:GetPawn(curr) then
-			local damage = SpaceDamage(curr, 0)
 			damage.iRepulsive = 0
-			local moveSmokeTo = curr + DIR_VECTORS[GetDirection(curr-p2)]
-			if Board:IsSmoke(curr) and curr ~= p2 and Board:IsValid(moveSmokeTo) then
+			local moveSmokeTo = curr + DIR_VECTORS[dir]
+			if Board:IsSmoke(curr) and Board:IsValid(moveSmokeTo) then
 				damage.iSmoke = EFFECT_REMOVE
 				local smokeDamage = SpaceDamage(moveSmokeTo)
 				smokeDamage.sImageMark = "combat/icons/icon_smoke.png"
@@ -159,8 +162,8 @@ function Science_RepulseRemix:GetSkillEffect(p1, p2)
 				--fake it with icon and script so that we add it without an animation
 				ret:AddProjectile(curr, smokeDamage, "effects/movingsmoke", NO_DELAY)
 			end
-			ret:AddDamage(damage)
 		end
+		ret:AddDamage(damage)
 	end
 	ret:AddAnimation(p2, "PulseBlast", ANIM_DELAY)
 	return ret
@@ -194,6 +197,16 @@ Ranged_RocketRemix = Skill:new{
 
 function Ranged_RocketRemix.ClearTargetSmoke(point)
 	Board:SetSmoke(point, false)
+end
+
+function Ranged_RocketRemix:GetTargetArea(point)
+	local ret = PointList()
+	for i = DIR_START, DIR_END do
+		for j = 2, 8 do
+			ret:push_back(point + DIR_VECTORS[i] * j)
+		end
+	end
+	return ret
 end
 
 function Ranged_RocketRemix:GetSkillEffect(p1, p2)
