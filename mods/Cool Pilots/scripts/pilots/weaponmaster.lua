@@ -112,6 +112,15 @@ local function IsSkillOnPawn(pawn, skillName)
 	end
 end
 
+local function GetPilotLevel(pilotId)
+	for i = 0, 2 do
+		if GameData and GameData.current and GameData.current["pilot"..i].id == pilotId then
+			return GameData.current["pilot"..i].level
+		end
+	end
+	return 0
+end
+
 local function UpdateWeaponInstructorDescription()
 	if not Game then return end
 	local phalanx, galatea
@@ -156,7 +165,9 @@ local function UpdateWeaponInstructorDescription()
 		modApi:setText("Pilot_WeaponInstructorSkill_Text", table.concat(descriptionLines, "\n"))
 	end
 	if galatea then
-		local descriptionLines = { "Gains different effects depending on level up skills. Even unpowered, grants +3 XP per battle." }
+		local description = "Gains different effects depending on level up skills."
+		if GetPilotLevel("Pilot_Galatea") <= 1 then description = description.." Even unpowered, grants +3 XP per battle." end
+		local descriptionLines = { description }
 		for _, skill in ipairs(LevelUpSkillsOrder) do
 			if IsSkillOnPawn(galatea, skill) then
 				if IsSkillOnPawn(galatea, skill) == 2 then
