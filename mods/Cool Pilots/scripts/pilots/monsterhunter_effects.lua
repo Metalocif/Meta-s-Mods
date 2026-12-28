@@ -5,7 +5,8 @@ local customAnim = require(mod_loader.mods.meta_mods.scriptPath.."libs/customAni
 local MonHunWeapons = MonHunWeapons or {}
 
 
-
+ANIMS.MonHun_CarveTank = Animation:new{Image = "effects/carvetank_a.png", PosX = -25, PosY = 5, NumFrames = 4, Time = 0.1, Loop = false,Frames={0,0,0,0,1,2,3,3,3,3}}
+ANIMS.MonHun_CarveTankGoesAway = Animation:new{Image = "effects/carvetank_d.png", PosX = -25, PosY = 5, NumFrames = 5, Time = 0.06, Loop = false}
 
 local function MonHunCorpsifyBoss(mission, pawn)
 	if not mission then return end
@@ -16,10 +17,33 @@ local function MonHunCorpsifyBoss(mission, pawn)
 		if mech and mech:IsAbility("MonHunSkill") then OK = true break end
 	end
 	if not OK then return end
-	LOG("found hunter, killed a "..pawn:GetType())
 	if _G[pawn:GetType()].Tier ~= TIER_BOSS then return end
-	LOG("so tasty!")
+	
 	pawn:SetCorpse(true)
+	local space
+	for dir = DIR_START, DIR_END do
+		if not Board:IsBlocked(pawn:GetSpace() + DIR_VECTORS[dir], PATH_GROUND) then
+			space = pawn:GetSpace() + DIR_VECTORS[dir]
+		end
+	end
+	if space then
+		local fx = SkillEffect()
+		-- fx:AddAirstrike(pawn:GetSpace(), "units/mission/bomber_1.png")
+		fx:AddDropper(SpaceDamage(space), "effects/carvetank_dropper.png")
+		fx:AddDelay(1)
+		for i = 1, 4 do
+			fx:AddAnimation(space, "MonHun_CarveTank", ANIM_NO_DELAY)
+			fx:AddDelay(0.8)
+			fx:AddSound("/weapons/sword")
+			fx:AddDelay(0.2)
+		end
+		fx:AddScript(string.format("Board:GetPawn(%s):SetCorpse(false)", pawn:GetId()))
+		fx:AddAnimation(space, "MonHun_CarveTankGoesAway", ANIM_NO_DELAY)
+		Board:AddEffect(fx)
+	else
+		Board:Ping(pawn:GetSpace(), GL_Color(255, 255, 255))
+		pawn:SetCorpse(false)
+	end
 end
 
 local function MonHunCarveBoss(mission)
