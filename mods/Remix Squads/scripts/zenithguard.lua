@@ -91,8 +91,8 @@ function Prime_LasermechRemix:IsTwoClickException(p1, p2)
 	local dir = GetDirection(p2 - p1)
 	local curr = p1 + DIR_VECTORS[dir]
 	while Board:IsValid(curr) do
-		if Board:GetTerrain(curr) == TERRAIN_MOUNTAIN or Board:IsBuilding(curr) then break end
 		if Board:IsShield(curr) or (Board:GetPawn(curr) and Board:GetPawn(curr):IsShield()) then return false end
+		if Board:GetTerrain(curr) == TERRAIN_MOUNTAIN or Board:IsBuilding(curr) then break end
 		curr = curr + DIR_VECTORS[dir]
 	end
 	return true
@@ -104,13 +104,11 @@ function Prime_LasermechRemix:GetSecondTargetArea(p1, p2)
 	local curr = p1 + DIR_VECTORS[dir]
 	local shieldPoint = nil
 	while Board:IsValid(curr) do
-		if Board:GetTerrain(curr) == TERRAIN_MOUNTAIN or Board:IsBuilding(curr) then break end
-
 		if Board:IsShield(curr) or (Board:GetPawn(curr) and Board:GetPawn(curr):IsShield()) then
 			shieldPoint = curr
 			break
 		end
-
+		if Board:GetTerrain(curr) == TERRAIN_MOUNTAIN or Board:IsBuilding(curr) then break end
 		curr = curr + DIR_VECTORS[dir]
 	end
 
@@ -147,8 +145,8 @@ function Prime_LasermechRemix:GetFinalEffect(p1, p2, p3)
 	local curr = p1 + vector
 
 	while Board:IsValid(curr) do
-		if Board:GetTerrain(curr) == TERRAIN_MOUNTAIN or Board:IsBuilding(curr) then break end
 		if Board:IsShield(curr) or (Board:GetPawn(curr) and Board:GetPawn(curr):IsShield()) then shieldPoint = curr break end
+		if Board:GetTerrain(curr) == TERRAIN_MOUNTAIN or Board:IsBuilding(curr) then break end
 		curr = curr + vector
 	end
 
