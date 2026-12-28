@@ -150,18 +150,16 @@ function Science_RepulseRemix:GetSkillEffect(p1, p2)
 	for dir = DIR_START, DIR_END do
 		local curr = p2 + DIR_VECTORS[dir]
 		local damage = SpaceDamage(curr, DAMAGE_ZERO)
-		if Board:GetPawn(curr) then
-			damage.iRepulsive = 0
-			local moveSmokeTo = curr + DIR_VECTORS[dir]
-			if Board:IsSmoke(curr) and Board:IsValid(moveSmokeTo) then
-				damage.iSmoke = EFFECT_REMOVE
-				local smokeDamage = SpaceDamage(moveSmokeTo)
-				smokeDamage.sImageMark = "combat/icons/icon_smoke.png"
-				smokeDamage.bHidePath = true
-				smokeDamage.sScript = string.format("Board:SetSmoke(%s, true, true)", moveSmokeTo:GetString())
-				--fake it with icon and script so that we add it without an animation
-				ret:AddProjectile(curr, smokeDamage, "effects/movingsmoke", NO_DELAY)
-			end
+		if Board:GetPawn(curr) then damage.iRepulsive = 0 end
+		local moveSmokeTo = curr + DIR_VECTORS[dir]
+		if Board:IsSmoke(curr) and Board:IsValid(moveSmokeTo) then
+			damage.iSmoke = EFFECT_REMOVE
+			local smokeDamage = SpaceDamage(moveSmokeTo)
+			smokeDamage.sImageMark = "combat/icons/icon_smoke.png"
+			smokeDamage.bHidePath = true
+			smokeDamage.sScript = string.format("Board:SetSmoke(%s, true, true)", moveSmokeTo:GetString())
+			--fake it with icon and script so that we add it without an animation
+			ret:AddProjectile(curr, smokeDamage, "effects/movingsmoke", NO_DELAY)
 		end
 		ret:AddDamage(damage)
 	end
