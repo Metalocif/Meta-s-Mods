@@ -109,6 +109,7 @@ function this:init(mod)
 			local curr = point + DIR_VECTORS[i]
 			ret:push_back(curr)
 		end
+		ret:push_back(point)
 		return ret
 	end
 	
@@ -142,6 +143,7 @@ function this:init(mod)
 			local curr = point + DIR_VECTORS[i]
 			if not Board:IsBlocked(curr, PATH_GROUND) and Board:GetItem(curr) == "" then ret:push_back(curr) end
 		end
+		ret:push_back(point)
 		return ret
 	end
 
@@ -149,11 +151,18 @@ function this:init(mod)
 	function Pilot_MonHunSkill_LinkA:GetSkillEffect(p1,p2)
 		local ret = SkillEffect()
 		local user = Board:GetPawn(p1)
-		local damage = SpaceDamage(p2)
-		damage.iSmoke = 1
-		damage.iToxin = 1
-		ret:AddDamage(damage)
-		if not Board:IsTipImage() then ret:AddScript("GetCurrentMission().MonHunUsedTool = true") end
+		if p1==p2 then
+			local damage = SpaceDamage(p2, -1)
+			damage.iFire = -1
+			damage.iAcid = -1
+			ret:AddDamage(damage)
+		else
+			local damage = SpaceDamage(p2)
+			damage.iSmoke = 1
+			damage.iToxin = 1
+			ret:AddDamage(damage)
+			if not Board:IsTipImage() then ret:AddScript("GetCurrentMission().MonHunUsedTool = true") end
+		end
 		return ret
 	end
 	
@@ -205,11 +214,18 @@ function this:init(mod)
 
 	function Pilot_MonHunSkill_LinkD:GetSkillEffect(p1,p2)
 		local ret = SkillEffect()
-		local damage = SpaceDamage(p2)
-		damage.sItem = "MonHun_ShockTrapItem"
-		damage.sImageMark = "MonHun_ShockTrapItem"
-		ret:AddDamage(damage)
-		if not Board:IsTipImage() then ret:AddScript("GetCurrentMission().MonHunUsedTool = true") end
+		if p1==p2 then
+			local damage = SpaceDamage(p2, -1)
+			damage.iFire = -1
+			damage.iAcid = -1
+			ret:AddDamage(damage)
+		else
+			local damage = SpaceDamage(p2)
+			damage.sItem = "MonHun_ShockTrapItem"
+			damage.sImageMark = "MonHun_ShockTrapItem"
+			ret:AddDamage(damage)
+			if not Board:IsTipImage() then ret:AddScript("GetCurrentMission().MonHunUsedTool = true") end
+		end
 		return ret
 	end
 end
