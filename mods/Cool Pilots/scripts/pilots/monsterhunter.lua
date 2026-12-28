@@ -26,7 +26,7 @@ function this:init(mod)
 		Icon = "img/weapons/repair_MonHunToxicSmokeBomb.png",
 		IsActive = function(pawn)
 			if not GAME then return false end
-			return pawn:IsAbility("MonHunSkill") and tool == "ToxicSmokeBomb" and (GetCurrentMission() and not GetCurrentMission().MonHunUsedToxicSmokeBomb)
+			return pawn:IsAbility("MonHunSkill") and tool == "ToxicSmokeBomb" and (GetCurrentMission() and not GetCurrentMission().MonHunUsedTool)
 		end
 	}
 	repairApi:SetRepairSkill{
@@ -34,7 +34,7 @@ function this:init(mod)
 		Icon = "img/weapons/repair_MonHunCleanser.png",
 		IsActive = function(pawn)
 			if not GAME then return false end
-			return pawn:IsAbility("MonHunSkill") and tool == "Cleanser" and (GetCurrentMission() and not GetCurrentMission().MonHunUsedCleanser)
+			return pawn:IsAbility("MonHunSkill") and tool == "Cleanser" and (GetCurrentMission() and not GetCurrentMission().MonHunUsedTool)
 		end
 	}
 	repairApi:SetRepairSkill{
@@ -42,7 +42,7 @@ function this:init(mod)
 		Icon = "img/weapons/repair_MonHunDustOfLife.png",
 		IsActive = function(pawn)
 			if not GAME then return false end
-			return pawn:IsAbility("MonHunSkill") and tool == "DustOfLife" and (GetCurrentMission() and not GetCurrentMission().MonHunUsedDustOfLife)
+			return pawn:IsAbility("MonHunSkill") and tool == "DustOfLife" and (GetCurrentMission() and not GetCurrentMission().MonHunUsedTool)
 		end
 	}
 	repairApi:SetRepairSkill{
@@ -50,7 +50,7 @@ function this:init(mod)
 		Icon = "img/weapons/repair_MonHunShockTrap.png",
 		IsActive = function(pawn)
 			if not GAME then return false end
-			return pawn:IsAbility("MonHunSkill") and tool == "ShockTrap" and (GetCurrentMission() and not GetCurrentMission().MonHunUsedShockTrap)
+			return pawn:IsAbility("MonHunSkill") and tool == "ShockTrap" and (GetCurrentMission() and not GetCurrentMission().MonHunUsedTool)
 		end
 	}
 	
@@ -152,7 +152,7 @@ function this:init(mod)
 		damage.iSmoke = 1
 		damage.iToxin = 1
 		ret:AddDamage(damage)
-		if not Board:IsTipImage() then ret:AddScript("GetCurrentMission().MonHunUsedToxicSmokeBomb = true") end
+		if not Board:IsTipImage() then ret:AddScript("GetCurrentMission().MonHunUsedTool = true") end
 		return ret
 	end
 	
@@ -177,7 +177,7 @@ function this:init(mod)
 		end
 		ret:AddDamage(damage)
 		if not Board:IsTipImage() then 
-			ret:AddScript("GetCurrentMission().MonHunUsedCleanser = true")
+			ret:AddScript("GetCurrentMission().MonHunUsedTool = true")
 			ret:AddScript("modApi:runLater(function() Board:GetPawn("..user:GetId().."):SetActive(true) end)")
 		end
 		return ret
@@ -198,7 +198,7 @@ function this:init(mod)
 			outerDamage.iFrozen = EFFECT_REMOVE
 			ret:AddDamage(outerDamage)
 		end
-		if not Board:IsTipImage() then ret:AddScript("GetCurrentMission().MonHunUsedDustOfLife = true") end
+		if not Board:IsTipImage() then ret:AddScript("GetCurrentMission().MonHunUsedTool = true") end
 		return ret
 	end
 
@@ -208,7 +208,7 @@ function this:init(mod)
 		damage.sItem = "MonHun_ShockTrapItem"
 		damage.sImageMark = "MonHun_ShockTrapItem"
 		ret:AddDamage(damage)
-		if not Board:IsTipImage() then ret:AddScript("GetCurrentMission().MonHunUsedShockTrap = true") end
+		if not Board:IsTipImage() then ret:AddScript("GetCurrentMission().MonHunUsedTool = true") end
 		return ret
 	end
 end
