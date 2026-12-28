@@ -20,9 +20,8 @@ local pilot = {
 
 function this:init(mod)
 	CreatePilot(pilot)
-	-- pilotSkill_tooltip.Add(pilot.Skill, PilotSkill("Beyond Wisdom", "Using Repair toggles between Wisdom (reveals enemy spawns) and Blasphemy (each turn, Boost and lose 1 HP)."))
 	modApi:setText("Pilot_StSWatcherSkill_Title", "Beyond Wisdom")
-	modApi:setText("Pilot_StSWatcherSkill_Text", "Using Repair toggles between Wisdom (reveals enemy spawns) and Blasphemy (each turn, Boost and lose 1 HP).")
+	modApi:setText("Pilot_StSWatcherSkill_Text", "Using Repair toggles between Wisdom (reveals enemy spawns) and Blasphemy (each turn, lose 1 HP to Boost).")
 	
 	repairApi:SetRepairSkill{
 		Weapon = "StSWatcherSkill_Link",
@@ -35,7 +34,7 @@ function this:init(mod)
 	--Put Weapon Definition Here
 	StSWatcherSkill_Link = Skill:new {
 		Name = "Beyond Wisdom",
-		Description = "Toggles between Wisdom and Blasphemy. Wisdom allows the Watcher to reveal enemy spawns; Blasphemy boosts and damages her every turn.",
+		Description = "Toggles between Wisdom and Blasphemy. Wisdom allows the Watcher to reveal enemy spawns; Blasphemy damages her to boost her.",
 		TipImage = {
 			Unit = Point(2,3),
 			Enemy = Point(2,2),
