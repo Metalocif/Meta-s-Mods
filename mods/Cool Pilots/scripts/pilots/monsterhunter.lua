@@ -163,7 +163,7 @@ function this:init(mod)
 		if not user then return ret end
 		local damage = SpaceDamage(p2)
 		damage.iFrozen = EFFECT_REMOVE
-		damage.iChill = STATUS_REMOVE
+		if Board:GetPawn(p2) and Status.GetStatus(Board:GetPawn(p2):Getid(), "Chill") then damage.iChill = STATUS_REMOVE end
 		if Board:GetPawn(p2) and Board:GetPawn(p2):IsGrappled() then
 			for i = DIR_START, DIR_END do
 				local curr = p2 + DIR_VECTORS[i]
