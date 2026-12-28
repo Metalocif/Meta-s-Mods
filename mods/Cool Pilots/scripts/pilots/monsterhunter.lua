@@ -132,6 +132,7 @@ function this:init(mod)
 				ret:push_back(curr)
 			end
 		end
+		ret:push_back(point)
 		return ret
 	end
 	
