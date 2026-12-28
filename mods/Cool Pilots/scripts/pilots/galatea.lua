@@ -86,12 +86,13 @@ local function IsSkillOnPawn(pawn, skillName)
 	if cplus_plus_ex then
 		if skillName == "Not Vanilla" then
 			local pilot = pawn:GetPilot()
+			local count = 0
 			if not pilot then return end -- AI pilots are nil
 			for _, earnedSkillId in ipairs(cplus_plus_ex:getPilotEarnedSkillIds(pilot)) do
 				local info = cplus_plus_ex:getRegisteredSkillInfo(earnedSkillId)
-				if info.category ~= "Vanilla" then return true end
+				if info.category ~= "Vanilla" then count = count + 1 end
 			end
-			return false
+			return count > 0 and count or false
 		end
 		if cplus_plus_ex:isSkillOnPawn(skillName, pawn) then return true end
 	else
@@ -354,9 +355,15 @@ modApi.events.onPawnLanded:subscribe(function(pawnId)
 				Board:AddEffect(fx)
 			end
 		end
-		if IsSkillOnPawn(Board:GetPawn(pawnId), "Not Vanilla") then
+		local notVanillaCount = IsSkillOnPawn(Board:GetPawn(pawnId), "Not Vanilla")
+		if notVanillaCount then
 			for i = 0, 2 do
 				Board:GetPawn(i):SetShield(true)
+			end
+			if notVanillaCount > 1 then
+				for i = 0, 2 do
+					Board:GetPawn(i):AddMoveBonus(1)
+				end
 			end
 		end
 	end

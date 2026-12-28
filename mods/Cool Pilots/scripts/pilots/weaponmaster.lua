@@ -46,6 +46,7 @@ local LevelUpSkillsDescriptions = {
 	Regen = "Technician: Can repair adjacent friendly units.",
 	Conservative = "Conservative: When expending the last use of a weapon with limited uses, gain +1 grid.",
 	["Not Vanilla"] = "Other: Shield all mechs at the start of battle.",
+	["Not Vanilla 2"] = "Other: Shield all mechs at the start of battle and give them a temporary +1 move.",
 }
 
 local LevelUpSkillsOrder = {
@@ -90,12 +91,13 @@ local function IsSkillOnPawn(pawn, skillName)
 	if cplus_plus_ex then
 		if skillName == "Not Vanilla" then
 			local pilot = pawn:GetPilot()
+			local count = 0
 			if not pilot then return end -- AI pilots are nil
 			for _, earnedSkillId in ipairs(cplus_plus_ex:getPilotEarnedSkillIds(pilot)) do
 				local info = cplus_plus_ex:getRegisteredSkillInfo(earnedSkillId)
-				if info.category ~= "Vanilla" then return true end
+				if info.category ~= "Vanilla" then count = count + 1 end
 			end
-			return false
+			return count > 0 and count or false
 		end
 		if cplus_plus_ex:isSkillOnPawn(skillName, pawn) then return true end
 	else
@@ -157,7 +159,11 @@ local function UpdateWeaponInstructorDescription()
 		local descriptionLines = { "Gains different effects depending on level up skills. Even unpowered, grants +3 XP per battle." }
 		for _, skill in ipairs(LevelUpSkillsOrder) do
 			if IsSkillOnPawn(galatea, skill) then
-				table.insert(descriptionLines, LevelUpSkillsDescriptions[skill])
+				if IsSkillOnPawn(galatea, skill) == 2 then
+					table.insert(descriptionLines, LevelUpSkillsDescriptions[skill.." 2"])
+				else
+					table.insert(descriptionLines, LevelUpSkillsDescriptions[skill])
+				end
 			end
 		end
 		modApi:setText("Pilot_GalateaSkill_Text", table.concat(descriptionLines, "\n"))
