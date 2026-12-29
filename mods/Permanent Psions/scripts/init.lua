@@ -1,9 +1,9 @@
-local description = "Psions don't appear. Their effects are permanently applied to all Vek. Choose the Psion effect you want in this mod's options."
+local description = "Psions don't appear. Their effects are permanently applied to all Vek. Choose the Psion effect you want in this mod's options. Enable Vextra and restart the game for more options."
 local mod = {
 	id = "Meta_PermanentPsions",
 	name = "Permanent Psion Effects",
-	version = "1.0",
-	requirements = {},
+	version = "1.1",
+	requirements = {"Djinn_NAH_Tatu_Vextra"},
 	dependencies = { 
 		modApiExt = "1.18", --We can get this by using the variable `modapiext`
 		memedit = "1.0.2",
@@ -50,25 +50,25 @@ function mod:metadata()
 		"All player units take 1 damage at the end of every turn.",
 		{ enabled = false }
 	)
-	-- if modApi:isModLoaded("Djinn_NAH_Tatu_Vextra") then
+	if mod_loader:hasMod("Djinn_NAH_Tatu_Vextra") and mod_loader:getModConfig()["Djinn_NAH_Tatu_Vextra"].enabled then
 		modApi:addGenerationOption(
 			"PermanentPsion_Vextra",
 			"Permanent Vextra Psion",
-			"Pick the Vextra Psion effect to permanently apply. This can stack with vanilla Psion effects. Only works with Vextra enabled.",
+			"Pick the Vextra Psion effect to permanently apply. This can stack with vanilla Psion effects.",
 			{
-			values = { "", "DNT_Winter1", "DNT_Haste1", "DNT_Acid1", "DNT_Nurse1", "DNT_Reactive1" },
-
-			strings = { "None", "Psionic Blizzard", "Gotta Go Fast", "Caustic Glands", "Healing Burst", "Repulsive Decay" },
-
-			tooltips = {"No effect.",
-						"Freeze the starting tile of all unfrozen mechs after the Vek attack.", 
-						"All Vek receive +2 bonus movement at the start of every turn.", 
-						"All Vek leave A.C.I.D. on death and apply it to adjacent enemies at the start of the player's turn.", 
-						"All Vek heal with friendly damage.",
-						"All Vek push adjacent tiles on death." },
+				values = { "", "DNT_Winter1", "DNT_Haste1", "DNT_Acid1", "DNT_Nurse1", "DNT_Reactive1" },
+				strings = { "None", "Psionic Blizzard", "Gotta Go Fast", "Caustic Glands", "Healing Burst", "Repulsive Decay" },
+				tooltips = {
+					"No effect.",
+					"Freeze the starting tile of all unfrozen mechs after the Vek attack.",
+					"All Vek receive +2 bonus movement at the start of every turn.",
+					"All Vek leave A.C.I.D. on death and apply it to adjacent enemies at the start of the player's turn.",
+					"All Vek heal with friendly damage.",
+					"All Vek push adjacent tiles on death.",
+				},
 			}
 		)
-	-- end
+	end
 end
 
 return mod
