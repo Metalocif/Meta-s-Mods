@@ -107,6 +107,15 @@ local function IsSkillOnPawn(pawn, skillName)
 	end
 end
 
+local function GetPilotLevel(pilotId)
+	for i = 0, 2 do
+		if GameData and GameData.current and GameData.current["pilot"..i].id == pilotId then
+			return GameData.current["pilot"..i].level
+		end
+	end
+	return 0
+end
+
 local oldMove = Move.GetTargetArea
 function Move:GetTargetArea(p, ...)
 	local mover = Board:GetPawn(p)
@@ -299,8 +308,8 @@ local function EVENT_onModsLoaded()
 		--stolen from Tosx's cauldron pilots with Lemonymous idea to focus XP on a single pawn
 		for i = 0, 2 do
 			local pawn = Board:GetPawn(i)
-			if pawn and pawn:GetPersonality() == "Galatea" and not pawn:IsDead() then
-				-- First check for soldier/abomination psions, just in case one doesn't retreat?
+			if pawn and pawn:GetPersonality() == "Galatea" and not pawn:IsDead() and GetPilotLevel("Pilot_Galatea") < 2 then
+				-- First check for soldier/abomination psions, in case one didn't retreat
 				local foes = extract_table(Board:GetPawns(TEAM_ENEMY))
 				for i,id in pairs(foes) do
 					local pawn = Board:GetPawn(id)
@@ -308,23 +317,22 @@ local function EVENT_onModsLoaded()
 						anysoldier = true
 					end
 				end
-				local victim = anysoldier and "Scarab1" or "Scorpion1"
-				local pawnxp = PAWN_FACTORY:CreatePawn(victim)
+				local victimType = anysoldier and "Scarab1" or "Scorpion1"
+				local victim = PAWN_FACTORY:CreatePawn(victimType)
 				
 				local point = Board:GetTile(function(p)
 					return not Board:IsBlocked(p, PATH_GROUND)
 				end)
-				
-				Board:AddPawn(pawnxp,point)
-				pawnxp:SetInvisible(true)
+				Board:AddPawn(victim,point)
+				victim:SetInvisible(true)
 				local fx = SkillEffect()
 				fx:AddScript("GAME.GalateaWantsSilence = true")
-				fx:AddScript(string.format("Board:GetPawn(%s):Kill(true)", pawnxp:GetId()))
+				fx:AddScript(string.format("Board:GetPawn(%s):Kill(true)", victim:GetId()))
 				fx.iOwner = i
 				fx:AddScript("modApi:runLater(function() GAME.GalateaWantsSilence = nil end)")
 				Board:AddEffect(fx)
-				-- modApi:scheduleHook(10000, function() GAME.GalateaWantsSilence = nil end)
-				--if not for this, Galatea triggers a voice line about killing a pawn after the end of the mission, blocking the game from moving to results screen for a while
+				
+				Board:Ping(pawn:GetSpace(), GL_Color(255, 255, 255))
 			end
 		end
 	end)
