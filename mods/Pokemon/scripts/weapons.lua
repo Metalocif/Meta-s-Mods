@@ -3,11 +3,11 @@ local artilleryArc = require(mod_loader.mods.meta_mods.scriptPath.."libs/artille
 local weaponArmed = require(mod_loader.mods.meta_mods.scriptPath.."libs/weaponArmed")
 -- local weaponPreview = require(mod_loader.mods.meta_mods.scriptPath.."libs/weaponPreview")
 local customAnim = require(mod_loader.mods.meta_mods.scriptPath.."libs/customAnim")
-require(mod_loader.mods[modApi.currentMod].scriptPath.."weathers")
 require(mod_loader.mods.meta_mods.scriptPath.."libs/status")
 
 modApi:appendAssets("img/weapons/", "img/weapons/")
 modApi:appendAssets("img/effects/", "img/effects/")
+modApi:appendAssets("img/combat/", "img/combat/")
 
 
 local tiles = {
@@ -240,10 +240,15 @@ a.tendril_1 = Animation:new{Image = "effects/tendril_D.png",NumFrames = 7,Time =
 a.tendril_2 = Animation:new{Image = "effects/tendril_L.png",NumFrames = 7,Time = 0.1,PosX = 0,PosY = -1,}
 a.tendril_3 = Animation:new{Image = "effects/tendril_U.png",NumFrames = 7,Time = 0.1,PosX = -6,PosY = 19}
 
-
-
 a.sandAnim_front = Animation:new{Image = "effects/sandanim_front.png",NumFrames = 1,Loop=true,Layer = LAYER_FRONT, PosX = -28, PosY = 1}
 a.sandAnim_back = Animation:new{Image = "effects/sandanim_back.png",NumFrames = 1,Loop=true,Layer = LAYER_BACK, PosX = -28, PosY = 1}
+
+
+local function isMemhackAvailableAndEnabled()
+	local initData = mod_loader.mods["redactedrice_memhack"]
+	local settingData = modApi:getCurrentModConfiguration()["redactedrice_memhack"]
+	return initData and initData.initialized and settingData and settingData.enabled
+end
 
 Poke_Pound = Skill:new{
 	Class = "TechnoVek",
@@ -1858,6 +1863,10 @@ function Poke_TimeTravel:GetSkillEffect(p1, p2)
 			ret:AddAnimation(p1, "clockAnimRev")
 		else
 			ret:AddScript("GetCurrentMission().TurnLimit = GetCurrentMission().TurnLimit - 1")
+			-- ret:AddScript([[GetCurrentMission().TurnLimit = GetCurrentMission().TurnLimit - 1 
+							-- if Game:GetTurnCount() >= GetCurrentMission().TurnLimit then 
+								-- pcall(memhack.dll.dynamic.console.win) 
+							-- end]])
 			ret:AddAnimation(p1, "clockAnim")
 		end
 		ret:AddSafeDamage(SpaceDamage(p1, self.SelfDamage))
