@@ -212,7 +212,8 @@ function Science_PullmechRemix:GetSkillEffect(p1,p2)
 		ret:AddDamage(selfShield)
 	end
 	local target = GetProjectileEnd(p1,p2)  
-	local damage = SpaceDamage(target, self.Damage, GetDirection(p1 - p2))
+	local damage = SpaceDamage(target, self.Damage)
+	if target:Manhattan(p1) > 1 then damage.iPush = GetDirection(p1 - p2) end
 	damage.iShield = self.Shield
 	ret:AddProjectile(damage,"effects/shot_pull", NO_DELAY)
 		
@@ -298,7 +299,7 @@ function Brute_BeetleRemix:GetSkillEffect(p1,p2)
 	
 	if distance == 1 and doDamage then
 		ret:AddMelee(p1,damage, NO_DELAY)
-		if doDamage then ret:AddDamage(SpaceDamage( target - DIR_VECTORS[direction] , self.SelfDamage)) end
+		if doDamage and not (damage.bKO_Effect and user:IsShield()) then ret:AddDamage(SpaceDamage(target - DIR_VECTORS[direction], self.SelfDamage)) end
 	else
 		ret:AddCharge(Board:GetSimplePath(p1, target - DIR_VECTORS[direction]), NO_DELAY)--FULL_DELAY)
 
@@ -313,11 +314,13 @@ function Brute_BeetleRemix:GetSkillEffect(p1,p2)
 		
 		if doDamage then
 			ret:AddDamage(damage)
-			ret:AddDamage(SpaceDamage( target - DIR_VECTORS[direction] , self.SelfDamage))
+			if not (damage.bKO_Effect and user:IsShield()) then 
+				ret:AddDamage(SpaceDamage(target - DIR_VECTORS[direction], self.SelfDamage))
+			end
 		end
 	
 	end
-	if damage.bKO_Effect then
+	if damage.bKO_Effect and not user:IsShield() then
 		local shield = SpaceDamage(target - DIR_VECTORS[direction])
 		shield.iShield = 1
 		ret:AddDamage(shield)
