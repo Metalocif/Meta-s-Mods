@@ -1840,9 +1840,24 @@ Poke_ArceusBoss2 = {
 }
 AddPawn("Poke_ArceusBoss2") 
 
+ANIMS.aurafarm_background = Animation:new {
+	Image = "combat/aurafarm_background.png",
+	NumFrames = 1,
+	Time = 1,
+	PosX = -(474/2), --width / 2
+	PosY = -84,
+	Loop = true,
+	Layer = ANIMS.LAYER_FLOOR,
+}
+ANIMS.aurafarm_background_fade = ANIMS.Animation:new { PosX = -(474/2), PosY = -84,	Layer = ANIMS.LAYER_FLOOR, Image = "combat/aurafarm_background_fade.png", NumFrames = 10, Time = .1, Loop = false, 
+Frames = {9,8,7,6,5,4,3,2,1,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+1,2,3,4,5,6,7,8,9}, }
+
 function Poke_ArceusBoss2:GetDeathEffect(point)
 	local arceusSpeaker = PAWN_FACTORY:CreatePawn("Poke_ArceusBoss")
 	Board:AddPawn(arceusSpeaker, Point(-12, 42))
+	Board:AddAnimation(Point(0,0), "aurafarm_background_fade", ANIM_NO_DELAY)
 	local suffix = ""
 	for i = 0, 2 do
 		if Board:GetPawn(i) and Board:GetPawn(i):GetType() == "Poke_Missingno" then suffix = "_Missingno" end
