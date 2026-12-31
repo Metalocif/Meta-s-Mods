@@ -29,7 +29,8 @@ Prime_LasermechRemix = LaserDefault:new{
 		Enemy = Point(2,2),
 		Friendly = Point(2,1),
 		Target = Point(2,2),
-		Mountain = Point(2,0)
+		Mountain = Point(2,0),
+		Second_Click = Point(2,2),
 	}
 }
 
@@ -195,9 +196,10 @@ Science_PullmechRemix = Skill:new{
 	UpgradeCost = {1,2},
 	UpgradeList = { "Shield Self", "Pierce" },
 	TipImage = {
-		Unit = Point(2,3),
-		Enemy = Point(2,0),
-		Target = Point(2,0)
+		Unit = Point(2,4),
+		Enemy1 = Point(2,0),
+		Enemy2 = Point(2,1),
+		Target = Point(2,1)
 	},
 	ZoneTargeting = ZONE_DIR,
 	
@@ -219,7 +221,7 @@ function Science_PullmechRemix:GetSkillEffect(p1,p2)
 		
 	local temp = p1 
 	while temp ~= target do 
-		ret:AddDelay(0.05)
+		ret:AddDelay(0.06)
 		ret:AddBounce(temp,-1)
 		temp = temp + DIR_VECTORS[direction]
 	end
@@ -235,7 +237,7 @@ function Science_PullmechRemix:GetSkillEffect(p1,p2)
 		
 		local temp = target
 		while temp ~= target2 do 
-			ret:AddDelay(0.05)
+			ret:AddDelay(0.06)
 			ret:AddBounce(temp,-1)
 			temp = temp + DIR_VECTORS[direction]
 		end
