@@ -5,10 +5,11 @@ modApi:appendAsset("img/effects/stinger_R.png", resourcePath.."img/effects/sting
 modApi:appendAsset("img/effects/stinger_U.png", resourcePath.."img/effects/stinger_U.png")
 
 OmegaBurnbugAtk2 = Skill:new{
-	Damage = 2,
+	MinDamage = 1,
+	Damage = 7,
 	Class = "Enemy",
 	Name = "Trampling Proboscis",
-	Description = "Grapple for 2 damage, pulling the Vek towards objects or units. Will go through units, terrain, and buildings if used from a distance.",
+	Description = "Set a tile on fire and prepare to pull a target into it, dealing damage equal to distance. Will pull itself if the target cannot be moved, damaging adjacent tiles.",
 	LaunchSound = "/enemy/burnbug_1/attack_launch",
 	PullSound = "/enemy/burnbug_1/attack_pull",
 	PathSize = 8,
@@ -24,55 +25,50 @@ OmegaBurnbugAtk2 = Skill:new{
 function OmegaBurnbugAtk2:GetSkillEffect(p1,p2)
 	local ret = SkillEffect()
 	local direction = GetDirection(p2 - p1)
-	local target = GetProjectileEnd(p1, p2)
 	
-	local distance = p1:Manhattan(target)
-	if distance > 2 then
+	local target = p1 + DIR_VECTORS[direction]
 	
-		while Board:IsValid(target) do
-			target = target + DIR_VECTORS[direction]
-		end
-		
-		
-		if not Board:IsValid(target) then
-			while Board:IsBlocked(target, PATH_PROJECTILE) do
-				target = target - DIR_VECTORS[direction]
-			end
-		end
-		distance = p1:Manhattan(target)
-		local damage = SpaceDamage(target)
-		damage.bHidePath = true
-		damage.sSound = self.PullSound
-		ret:AddQueuedProjectile(damage,"effects/shot_grapple")
-		
-		if Board:IsBlocked(target, PATH_PROJECTILE) then
-			ret:AddQueuedCharge(Board:GetSimplePath(p1, target), FULL_DELAY)	
-			
-			for i = 1, distance-1 do
-				damage = SpaceDamage(p1 + DIR_VECTORS[direction]*i, self.Damage)
-				ret:AddQueuedDamage(damage)
-				ret:AddQueuedDelay(0.06)
-				ret:AddQueuedBounce(p1 + DIR_VECTORS[direction]*i, -3)
-				-- if i < distance and i > 0 then ret:AddDamage(SpaceDamage(p1 + DIR_VECTORS[direction]*i, self.Damage)) end
-			end
-		end
-	else
-		local damage = SpaceDamage(target)
-		damage.bHidePath = true
-		ret:AddQueuedProjectile(damage,"effects/shot_grapple")
-		
-		damage = SpaceDamage(target, self.Damage)
-		damage.sSound = self.PullSound
-		ret:AddQueuedDamage(damage)
-		if Board:IsPawnSpace(target) and not Board:GetPawn(target):IsGuarding() then	-- If it's a pawn
-			ret:AddQueuedCharge(Board:GetSimplePath(target, p1 + DIR_VECTORS[direction]), FULL_DELAY)
-		elseif Board:IsBlocked(target, PATH_GROUND) then     --If it's an obstruction
-			ret:AddQueuedCharge(Board:GetSimplePath(p1, target - DIR_VECTORS[direction]), FULL_DELAY)	
-		end
-	
+	if not Board:IsBlocked(target, PATH_GROUND) then
+		local fireDamage = SpaceDamage(target)
+		fireDamage.iFire = 1
+		ret:AddDamage(fireDamage)
 	end
+	
+	while Board:IsValid(target) and not Board:IsBlocked(target, PATH_PROJECTILE) do
+		target = target + DIR_VECTORS[direction]
+	end
+	local damageAmount = math.max(self.Damage + p1:Manhattan(target) - 8, 0) 	--to handle Weaken status
+	local valid = true
+	
+	if not Board:IsValid(target) then
+		valid = false
+		target = target - DIR_VECTORS[direction]
+		damageAmount = 0
+	end
+	
+	local damage = SpaceDamage(target)
+	damage.bHidePath = true
+	ret:AddQueuedProjectile(damage,"effects/shot_grapple")
+	
+	damage = SpaceDamage(target, damageAmount)
+	damage.sSound = self.PullSound
+	ret:AddQueuedDamage(damage)
+	
+	if not valid or (Board:IsPawnSpace(target) and not Board:GetPawn(target):IsGuarding()) then	-- If it's a pawn
+		ret:AddQueuedCharge(Board:GetSimplePath(target, p1 + DIR_VECTORS[direction]), FULL_DELAY)
+	elseif Board:IsBlocked(target, PATH_GROUND) then     --If it's an obstruction
+		ret:AddQueuedCharge(Board:GetSimplePath(p1, target - DIR_VECTORS[direction]), FULL_DELAY)	
+		for dir = DIR_START, DIR_END do 
+			local fire_damage = SpaceDamage(target - DIR_VECTORS[direction] + DIR_VECTORS[dir], self.MinDamage)
+			fire_damage.iFire = 1
+			fire_damage.sAnimation = "explo_fire1"
+			if dir ~= direction then ret:AddQueuedDamage(fire_damage) end
+		end
+	end
+		
 	return ret
 end
+
 
 OmegaBurnbugAtkB = OmegaBurnbugAtk2:new{Damage = 4,Class = "Enemy",Name = "Thrashing Proboscis"}
 
