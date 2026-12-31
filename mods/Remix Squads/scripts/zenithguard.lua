@@ -259,8 +259,8 @@ Brute_BeetleRemix = Skill:new{
 	Explosion = "ExploAir1",
 	Push = 1,--TOOLTIP HELPER
 	Fly = 1,
-	Damage = 2,
-	MaxDamage = 3,
+	MinDamage = 2,
+	Damage = 3,
 	SelfDamage = 1,
 	OnKill = "Shield self",
 	PathSize = INT_MAX,
@@ -293,10 +293,10 @@ function Brute_BeetleRemix:GetSkillEffect(p1,p2)
 		target = target + DIR_VECTORS[direction]
 	end
 	
-	local damage = SpaceDamage(target, self.Damage, direction)
+	local damage = SpaceDamage(target, self.MinDamage, direction)
 	damage.sAnimation = "ExploAir2"
 	damage.sSound = self.ImpactSound
-	if user:IsShield() then damage.iDamage = self.MaxDamage end
+	if user:IsShield() then damage.iDamage = self.Damage end
 	if Board:IsDeadly(damage, user) then damage.bKO_Effect = true end
 	
 	if distance == 1 and doDamage then
@@ -331,9 +331,9 @@ function Brute_BeetleRemix:GetSkillEffect(p1,p2)
 	return ret
 end
 
-Brute_BeetleRemix_A = Brute_BeetleRemix:new{ Damage = 3,MaxDamage = 4, SelfDamage = 2,UpgradeDescription = "Deals and takes 1 more damage."}
-Brute_BeetleRemix_B = Brute_BeetleRemix:new{Damage = 3,MaxDamage = 4,UpgradeDescription = "Deals 1 more damage."}
-Brute_BeetleRemix_AB = Brute_BeetleRemix:new{Damage = 4,MaxDamage = 5,SelfDamage = 2,}
+Brute_BeetleRemix_A = Brute_BeetleRemix:new{ MinDamage = 3,Damage = 4, SelfDamage = 2,UpgradeDescription = "Deals and takes 1 more damage."}
+Brute_BeetleRemix_B = Brute_BeetleRemix:new{MinDamage = 3,Damage = 4,UpgradeDescription = "Deals 1 more damage."}
+Brute_BeetleRemix_AB = Brute_BeetleRemix:new{MinDamage = 4,Damage = 5,SelfDamage = 2,}
 
 
 LaserMech.SkillList = {"Prime_LasermechRemix"}
