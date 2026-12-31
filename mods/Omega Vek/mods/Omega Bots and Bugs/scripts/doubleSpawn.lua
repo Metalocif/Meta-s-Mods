@@ -7,9 +7,9 @@ local getNearestLoc = require(path .."libs/getNearestLoc")
 local utils = require(path .."libs/utils")
 local module_id = mod.id .."_doublespawn"
 local cloneable = {
-	"lmn_Swarmer1",
-	"lmn_Swarmer2",
-	"lmn_SwarmerBoss",
+	-- "lmn_Swarmer1",
+	-- "lmn_Swarmer2",
+	-- "lmn_SwarmerBoss",
 	"Omegalmn_Swarmer2",
 }
 local this = {}
@@ -57,9 +57,7 @@ function lmn_DoubleSpawn.CanSidestep(pawnId)
 		return result
 	end)
 
-	if not p2 then
-		return false
-	end
+	if not p2 then return false end
 
 	Board:SetDangerous(p2)
 	local fx = SkillEffect()
@@ -135,17 +133,17 @@ function this:load()
 		end
 	end
 
-	modApiExt:addPawnTrackedHook(function(m, pawn)
+	modapiext:addPawnTrackedHook(function(m, pawn)
 		TryClonePawn(m, pawn)
 	end)
 
-	-- modApiExt:addResetTurnHook(function()
+	-- modapiext:addResetTurnHook(function()
 		-- board state is of before reset,
 		-- so wait until it updates.
 		-- modApi:runLater(TryClonePawns)
 	-- end)
 
-	modApiExt:addGameLoadedHook(function(mission)
+	modapiext:addGameLoadedHook(function(mission)
 		if mission then
 			-- board is not created yet,
 			-- so wait until it updates.

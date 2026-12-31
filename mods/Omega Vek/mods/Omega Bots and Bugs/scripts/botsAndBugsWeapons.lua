@@ -1,4 +1,6 @@
-local resourcePath = mod_loader.mods[modApi.currentMod].resourcePath
+local mod = mod_loader.mods[modApi.currentMod]
+
+local resourcePath = mod.resourcePath
 modApi:appendAsset("img/effects/shotup_spine.png", resourcePath.."img/effects/shotup_spine.png")
 
 --Blobberling uses the Alpha version's weapon.
@@ -175,9 +177,6 @@ end
 
 OmegaSpitterAtkB = OmegaSpitterAtk2:new{Damage=3,Class = "Enemy",Name = "Tracker Killer",Description = "Apply A.C.I.D. to all adjacent tiles, preparing to slice one for 3 damage.",}
 
-
---Omega Swarmer uses the Alpha's weapon.
-
 OmegaWyrmAtk2 = Skill:new{
 	Name = "Seeking Wurm",
 	Description = "Point blank shot that redirects towards an adjacent target if it doesn't connect. Will prioritize units over buildings.",
@@ -235,3 +234,95 @@ function OmegaWyrmAtk2:GetSkillEffect(p1, p2)
 end
 
 OmegaWyrmAtkB = OmegaWyrmAtk2:new{Damage=3,Class = "Enemy",Name = "Prowling Wurm",}
+
+
+OmegaSwarmerAtk1 = Skill:new{
+	Name = "Bladed Talons",
+	Description = "Slice an adjacent target.",
+	Icon = "weapons/lmn_roach.png",
+	Class = "Enemy",
+	PathSize = 1,
+	Damage = 1,
+	Attacks = 1,
+	LaunchSound = "enemy/spider_boss_1/attack_egg_land",
+	TipImage = {
+		CustomPawn = "OmegaSwarmer2",
+		Unit = Point(2,2),
+		Enemy = Point(2,1),
+		Target = Point(2,1),
+	}
+}
+
+function OmegaSwarmerAtk1:Fire(pawnId, p1, p2, damage)
+	local pawn = Board:GetPawn(pawnId)
+	if pawn == nil then return end
+	OmegaSwarmer2ndAtk.Damage = damage
+	pawn:AddWeapon("OmegaSwarmer2ndAtk", true)
+	local weaponIndex = pawn:GetWeaponCount()
+	pawn:FireWeapon(p2, weaponIndex)
+	pawn:RemoveWeapon(weaponIndex)
+end
+
+function OmegaSwarmerAtk1:GetSkillEffect(p1, p2)
+	local ret = SkillEffect()
+	local pawn = Board:GetPawn(p1)
+	if not pawn then return ret end
+
+	local dir = GetDirection(p2 - p1)
+	local distance = p1:Manhattan(p2)
+
+	if distance == 1 then
+		local d = SpaceDamage(p2, self.Damage)
+		d.sImageMark = MultishotLib:getImageMark(1, self.Attacks, p1, p2)
+
+		ret:AddQueuedMelee(p1, d)
+
+		for i = 2, self.Attacks do
+			-- double-wrap the script to force it to wait for
+			-- the board to get unbusy before executing.
+			ret:AddQueuedScript(string.format([[
+				local fx = SkillEffect();
+				fx:AddScript('OmegaSwarmerAtk1:Fire(%s, %s, %s, %s)');
+				Board:AddEffect(fx);
+			]], pawn:GetId(), p1:GetString(), p2:GetString(), self.Damage))
+		end
+	else
+		local d = SpaceDamage(p1 + DIR_VECTORS[dir], math.max(0, self.MinDamage), dir)
+		ret:AddQueuedMelee(p1, d)
+	end
+
+	return ret
+end
+
+OmegaSwarmerAtk2 = OmegaSwarmerAtk1:new{
+	Description = "Slice and dice an adjacent target.",
+	Damage = 1,
+	Attacks = 2,
+	TipImage = {
+		CustomPawn = "OmegaSwarmer2",
+		Unit = Point(2,2),
+		Enemy = Point(2,1),
+		Target = Point(2,1),
+	}
+}
+
+OmegaSwarmerAtkB = OmegaSwarmerAtk1:new{
+	Description = "Slice and dice thrice.",
+	Damage = 1,
+	Attacks = 3,
+	TipImage = {
+		CustomPawn = "OmegaSwarmer2",
+		Unit = Point(2,2),
+		Enemy = Point(2,1),
+		Target = Point(2,1),
+	}
+}
+
+OmegaSwarmer2ndAtk = OmegaSwarmerAtk1:new()
+function OmegaSwarmer2ndAtk:GetSkillEffect(p1, p2)
+	local ret = SkillEffect()
+	local d = SpaceDamage(p2, self.Damage)
+	ret:AddMelee(p1, d)
+	return ret
+end
+
