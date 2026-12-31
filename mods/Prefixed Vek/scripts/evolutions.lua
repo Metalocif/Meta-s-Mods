@@ -203,16 +203,10 @@ local function HOOK_VekSpawnAdded(mission, spawnData)
 	for i = 1, #GAME.EvolvedVeks do
 		if GAME.EvolvedVeks[i].Type == spawnData.type and GAME.EvolvedVeks[i].Remaining > 0 and _G[GAME.EvolvedVeks[i].Prefix..GAME.EvolvedVeks[i].Type].Name ~= "Missing Mod" then
 			mission:RemoveSpawnPoint(point)
-			
 			modApi:runLater(function()
 				LOG("Spawning a "..GAME.EvolvedVeks[i].Prefix..GAME.EvolvedVeks[i].Type.." at "..point:GetString()..".")
 				local pawn = PAWN_FACTORY:CreatePawn(GAME.EvolvedVeks[i].Prefix..GAME.EvolvedVeks[i].Type)
-				-- Board:SpawnPawn(GAME.EvolvedVeks[i].Prefix..GAME.EvolvedVeks[i].Type, point)
 				Board:SpawnPawn(pawn, point)
-				-- if mission:GetSpawnPointData(point) == nil then 
-					-- addSpawnData(mission, point, GAME.EvolvedVeks[i].Prefix..GAME.EvolvedVeks[i].Type, pawn:GetId())
-				-- end
-				-- if Board:GetTerrain(point) ~= terrain then Board:SetTerrain(point, terrain) end
 			end)
 			local fx = SkillEffect()
 			fx:AddDelay(0.1)
