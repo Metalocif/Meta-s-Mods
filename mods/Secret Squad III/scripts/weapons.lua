@@ -338,7 +338,7 @@ function Meta_TechnoDiggerWeapon:GetSkillEffect(p1,p2)
 			if mission then
 				if not mission.EncasedBuildings then mission.EncasedBuildings = {} end
 				if Board:IsUniqueBuilding(curr) then 
-					ret:AddScript(string.format("GetCurrentMission().EncasedBuildings[%q] = %s", curr:GetString(), Board:GetUniqueBuilding(curr)))
+					ret:AddScript(string.format("GetCurrentMission().EncasedBuildings[%q] = %q", curr:GetString(), Board:GetUniqueBuilding(curr)))
 					damage.sScript = string.format("Board:SetUniqueBuilding(%s, \"\")", curr:GetString())	--probably unneeded
 				else 
 					ret:AddScript(string.format("GetCurrentMission().EncasedBuildings[%q] = %s", curr:GetString(), Board:GetHealth(curr) .. Board:GetMaxHealth(curr)))
