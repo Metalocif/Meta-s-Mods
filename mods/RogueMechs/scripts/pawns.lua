@@ -1,7 +1,7 @@
 local path = mod_loader.mods[modApi.currentMod].resourcePath
 
 local RMlist = {"mech_charge", "mech_dstrike", "mech_punch", "mech_laser", "mech_mirror", "mech_electric", 
-"mech_guard", "brute_bulk", "ranged_minelayer", "prime_firefighter", "ranged_trimissile" }
+"mech_guard", "brute_bulk", "ranged_minelayer", "prime_firefighter", "ranged_trimissile", "ranged_rocket" }
 for i, v in ipairs(RMlist) do
 	modApi:appendAsset("img/units/player/rogue/"..v..".png", path .."img/units/player/rogue/"..v..".png")
 	modApi:appendAsset("img/units/player/rogue/"..v.."_a.png", path .."img/units/player/rogue/"..v.."_a.png")
@@ -36,11 +36,11 @@ a.RMMechDStrikew = 				a.MechUnit:new{ Image = "units/player/rogue/mech_dstrike_
 a.RMMechDStrike_broken = 		a.MechUnit:new{ Image = "units/player/rogue/mech_dstrike_broken.png", PosX = -23, PosY = -5, Height = 1, }
 a.RMMechDStrikew_broken = 		a.MechUnit:new{ Image = "units/player/rogue/mech_dstrike_w_broken.png", PosX = -23, PosY = 8, Height = 1, }
 
-a.RMMechLaser =					a.MechUnit:new{ Image = "units/player/rogue/mech_laser.png", PosX = -15, PosY = -8, Height = 1, }
-a.RMMechLasera =				a.MechUnit:new{ Image = "units/player/rogue/mech_laser_a.png", PosX = -15, PosY = -8, NumFrames = 4, Height = 1, }
-a.RMMechLaserw =				a.MechUnit:new{ Image = "units/player/rogue/mech_laser_w.png", PosX = -15, PosY = 4, Height = 1, }
-a.RMMechLaser_broken = 			a.MechUnit:new{ Image = "units/player/rogue/mech_laser_broken.png", PosX = -15, PosY = -1, Height = 1, }
-a.RMMechLaserw_broken = 		a.MechUnit:new{ Image = "units/player/rogue/mech_laser_w_broken.png", PosX = -15, PosY = 9, Height = 1, }
+a.RMMechLaser =					a.MechUnit:new{ Image = "units/player/rogue/mech_laser.png", PosX = -25, PosY = -8, Height = 1, }
+a.RMMechLasera =				a.MechUnit:new{ Image = "units/player/rogue/mech_laser_a.png", PosX = -25, PosY = -8, NumFrames = 4, Height = 1, }
+a.RMMechLaserw =				a.MechUnit:new{ Image = "units/player/rogue/mech_laser_w.png", PosX = -25, PosY = 4, Height = 1, }
+a.RMMechLaser_broken = 			a.MechUnit:new{ Image = "units/player/rogue/mech_laser_broken.png", PosX = -25, PosY = -1, Height = 1, }
+a.RMMechLaserw_broken = 		a.MechUnit:new{ Image = "units/player/rogue/mech_laser_w_broken.png", PosX = -25, PosY = 9, Height = 1, }
 
 a.RMMechCharge = 				a.MechUnit:new{ Image = "units/player/rogue/mech_charge.png", PosX = -19, PosY = 5, Height = 1, }
 a.RMMechChargea = 				a.MechUnit:new{ Image = "units/player/rogue/mech_charge_a.png", PosX = -19, PosY = 5, NumFrames = 4, Height = 1, }
@@ -100,6 +100,13 @@ a.RMMechMinera =				a.MechUnit:new{ Image = "units/player/rogue/ranged_minelayer
 a.RMMechMiner_broken = 			a.MechUnit:new{ Image = "units/player/rogue/ranged_minelayer_broken.png", PosX = -22, PosY = -4 }
 a.RMMechMinerw =				a.MechUnit:new{ Image = "units/player/rogue/ranged_minelayer_w.png", PosX = -21, PosY = 10 }
 a.RMMechMinerw_broken = 		a.MechUnit:new{ Image = "units/player/rogue/ranged_minelayer_w_broken.png", PosX = -19, PosY = 8 }
+
+a.RMMechRocket =				a.MechUnit:new{ Image = "units/player/rogue/ranged_rocket.png", PosX = -20, PosY = -3 }
+a.RMMechRocketa =				a.MechUnit:new{ Image = "units/player/rogue/ranged_rocket_a.png", PosX = -21, PosY = -3, NumFrames = 4 }
+a.RMMechRocket_broken = 		a.MechUnit:new{ Image = "units/player/rogue/ranged_rocket_broken.png", PosX = -22, PosY = -4 }
+a.RMMechRocketw =				a.MechUnit:new{ Image = "units/player/rogue/ranged_rocket_w.png", PosX = -21, PosY = 10 }
+a.RMMechRocketw_broken = 		a.MechUnit:new{ Image = "units/player/rogue/ranged_rocket_w_broken.png", PosX = -19, PosY = 8 }
+
 
 a.RMBombling =					a.MechUnit:new{ Image = "units/player/rogue/bombling.png", PosX = -12, PosY = 8 }
 a.RMBomblinga =					a.MechUnit:new{ Image = "units/player/rogue/bombling_a.png", PosX = -12, PosY = 6, NumFrames = 4 }
@@ -1149,3 +1156,69 @@ RMMechElec3 = RMMechElec0:new
 	ImageOffset = modApi:getPaletteImageOffset("Meta_RogueMechs_4"),
 }
 AddPawn("RMMechElec3")
+
+
+RMMechRocket0 = Pawn:new
+{
+	Name = "Rogue Rocket Mech",
+	Class = "Enemy", Portrait = "enemy/pilot",
+	Health = 3,
+	MoveSpeed = 3,
+	Image = "RMMechRocket",
+	SkillList = {"RMMechRocketAtk1"},
+	SoundLocation = "/mech/ranged/rocket_mech/",
+	DefaultTeam = TEAM_ENEMY, DefaultFaction = FACTION_BOTS,
+	ImpactMaterial = IMPACT_METAL,
+	Massive = true,
+	Corpse = true,
+	ImageOffset = modApi:getPaletteImageOffset("Meta_RogueMechs_2"),
+}
+AddPawn("RMMechRocket0")
+RMMechRocket1 = RMMechRocket0:new
+{
+	Name = "Rogue Rocket Mech",
+	Class = "Enemy", Portrait = "enemy/pilot",
+	Health = 5,
+	MoveSpeed = 4,
+	Image = "RMMechRocket",
+	SkillList = {"RMMechRocketAtk1"},
+	SoundLocation = "/mech/ranged/rocket_mech/",
+	DefaultTeam = TEAM_ENEMY, DefaultFaction = FACTION_BOTS,
+	ImpactMaterial = IMPACT_METAL,
+	Massive = true,
+	Corpse = true,
+	ImageOffset = modApi:getPaletteImageOffset("Meta_RogueMechs_2"),
+}
+AddPawn("RMMechRocket1")
+RMMechRocket2 = RMMechRocket0:new
+{
+	Name = "Rogue Rocket Mech",
+	Class = "Enemy", Portrait = "enemy/pilot",
+	Health = 5,
+	MoveSpeed = 4,
+	Image = "RMMechRocket",
+	SkillList = {"RMMechRocketAtk2"},
+	SoundLocation = "/mech/ranged/rocket_mech/",
+	DefaultTeam = TEAM_ENEMY, DefaultFaction = FACTION_BOTS,
+	ImpactMaterial = IMPACT_METAL,
+	Massive = true,
+	Corpse = true,
+	ImageOffset = modApi:getPaletteImageOffset("Meta_RogueMechs_2"),
+}
+AddPawn("RMMechRocket2")
+RMMechRocket3 = RMMechRocket0:new
+{
+	Name = "Rogue Rocket Mech",
+	Class = "Enemy", Portrait = "enemy/pilot",
+	Health = 5,
+	MoveSpeed = 4,
+	Image = "RMMechRocket",
+	SkillList = {"RMMechRocketAtk2","RMGeminiMissiles"},
+	SoundLocation = "/mech/ranged/rocket_mech/",
+	DefaultTeam = TEAM_ENEMY, DefaultFaction = FACTION_BOTS,
+	ImpactMaterial = IMPACT_METAL,
+	Massive = true,
+	Corpse = true,
+	ImageOffset = modApi:getPaletteImageOffset("Meta_RogueMechs_2"),
+}
+AddPawn("RMMechRocket3")

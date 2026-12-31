@@ -16,8 +16,7 @@ Mission_Meta_RogueMechs = Mission_Infinite:new{
 }
 
 function Mission_Meta_RogueMechs:StartMission()
-	if GAME.RMList == nil then GAME.RMList = {"RMMechDStrike", "RMMechPunch", "RMMechLaser", "RMMechCharge", "RMMechGuard", "RMMechBulk", "RMMechMirror", "RMMechDispersal", "RMMechMiner", "RMMechTrimissile", "RMMechNeedle", "RMMechElec"} end
-	-- if GAME.RMList == nil then GAME.RMList = {"RMMechMiner", "RMMechElec", "RMMechNeedle"} end
+	GAME.RMList = GAME.RMList or {"RMMechDStrike", "RMMechPunch", "RMMechLaser", "RMMechCharge", "RMMechGuard", "RMMechBulk", "RMMechMirror", "RMMechDispersal", "RMMechMiner", "RMMechTrimissile", "RMMechNeedle", "RMMechElec", "RMMechRocket"}
 	local pawn = PAWN_FACTORY:CreatePawn(random_removal(GAME.RMList)..GetSector()-1)
 	--each pawn exists in four versions suffixed 0 to 3, which spawn depending on the current island
 	self.Target1 = pawn:GetId()

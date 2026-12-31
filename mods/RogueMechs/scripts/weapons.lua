@@ -1175,7 +1175,7 @@ function RMAstraBombs:GetSkillEffect(p1, p2)
 	
 	local distance = p1:Manhattan(p2)
 	
-	ret:AddBounce(p1,2)
+	ret:AddQueuedBounce(p1,2)
 	if distance == 1 then
 		ret:AddQueuedCharge(move, 0.5)--small delay between move and the damage, attempting to make the damage appear when jet is overhead
 	else
@@ -1192,9 +1192,9 @@ function RMAstraBombs:GetSkillEffect(p1, p2)
 		
 		if k ~= 1 then ret:AddDelay(self.AnimDelay) end
 		
-		ret:AddDamage(damage)
+		ret:AddQueuedDamage(damage)
 		
-		ret:AddBounce(p1 + DIR_VECTORS[dir]*k,3)
+		ret:AddQueuedBounce(p1 + DIR_VECTORS[dir]*k,3)
 	end
 	
 	return ret
@@ -1499,3 +1499,86 @@ end
 function RMWindTorrent:GetTargetScore(p1, p2)
 	return 10
 end
+
+
+RMMechRocketAtk1 = LineArtillery:new{
+	Name = "Rocket Artillery",
+	Description = "Fires a pushing artillery and damages all smoke tiles, then creates smoke behind the shooter.", 
+	Class = "Enemy",
+	OuterDamage = 1,	--to make it work with Weaken
+	Damage = 2,
+	PowerCost = 0, --AE Change
+	LaunchSound = "/weapons/rocket_launcher",
+	ImpactSound = "/impact/generic/explosion_large",
+	Icon = "weapons/ranged_rocket.png",
+	UpShot = "effects/shotup_guided_missile.png",
+	Explosion = "",
+	TipImage = StandardTips.Ranged
+}
+
+function RMMechRocketAtk1:GetSkillEffect(p1,p2)
+	local ret = SkillEffect()
+	local direction = GetDirection(p2 - p1)
+	ret:AddQueuedBounce(p1, 1)
+	
+	local damage = SpaceDamage(p2, self.Damage, direction)
+	damage.sAnimation = "explopush2_"..direction
+	if Board:IsSmoke(p2) then damage.iDamage = damage.iDamage + 1 end
+
+	ret:AddQueuedArtillery(damage, self.UpShot)
+	ret:AddQueuedBounce(p2, 3)
+	
+	for _, p in ipairs(Board) do
+		if Board:IsSmoke(p) and p ~= p2 then ret:AddQueuedDamage(SpaceDamage(p, self.OuterDamage)) end
+	end
+	
+	local smoke = SpaceDamage(p1 - DIR_VECTORS[direction],0)
+	smoke.iSmoke = 1
+	smoke.sAnimation = "exploout0_"..GetDirection(p1 - p2)
+	ret:AddQueuedDamage(smoke)
+	return ret
+end
+
+RMMechRocketAtk2 = RMMechRocketAtk1:new{ Damage = 4, }
+
+
+RMGeminiMissiles = ArtilleryDefault:new{
+	Name = "Gemini Missiles",
+	Description = "Launch two missiles, damaging and pushing two targets.",
+	Class = "Enemy",
+	Icon = "weapons/ranged_dual.png",
+	Rarity = 1,
+	Explosion = "",
+	ExploArt = "explopush1_",
+	Damage = 4,
+	PowerCost = 1, --AE Change
+	Upgrades = 0,
+	LaunchSound = "/weapons/dual_missiles",
+	ImpactSound = "/impact/generic/explosion",
+	TipImage = {
+		Unit = Point(2,4),
+		Enemy = Point(1,2),
+		Enemy2 = Point(3,2),
+		Target = Point(2,2)
+	}
+}		
+
+function RMGeminiMissiles:GetSkillEffect(p1, p2)	
+	local ret = SkillEffect()
+	local direction = GetDirection(p2 - p1)
+	local damage = SpaceDamage(p2 + DIR_VECTORS[(direction+1)%4], self.Damage, direction)
+	local damage2 = SpaceDamage(p2 + DIR_VECTORS[(direction-1)%4], self.Damage, direction)
+	ret:AddQueuedBounce(p1, 1)
+	local dummy = SpaceDamage(damage.loc)
+	dummy.bHide = true
+	dummy.sAnimation = self.ExploArt..direction
+	ret:AddQueuedArtillery(dummy,"effects/shotup_guided_missile.png",NO_DELAY)
+	dummy.loc = damage2.loc
+	ret:AddQueuedArtillery(dummy,"effects/shotup_guided_missile.png",NO_DELAY)
+	ret:AddQueuedArtillery(SpaceDamage(p2),"")
+	ret:AddQueuedDamage(damage)
+	ret:AddQueuedDamage(damage2)
+	ret:AddQueuedBounce(p2 + DIR_VECTORS[(direction+1)%4], 3)
+	ret:AddQueuedBounce(p2 + DIR_VECTORS[(direction-1)%4], 3)
+	return ret
+end		
