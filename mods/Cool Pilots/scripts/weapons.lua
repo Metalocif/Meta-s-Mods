@@ -113,7 +113,10 @@ function MonsterHunter_ScorpionSNS:GetFinalEffect(p1, p2, p3)
 	if p1:Manhattan(p2) > 1 then leap = true end
 	if leap then 
 		origin = p2 - DIR_VECTORS[dir]
-		ret:AddLeap(p1,origin)
+		local move = PointList()
+		move:push_back(p1)
+		move:push_back(origin)
+		ret:AddLeap(move, -1)
 	end
 	local dir2 = GetDirection(p3-origin)
 	local damage = SpaceDamage(p2, amount)
@@ -264,7 +267,7 @@ function MonsterHunter_HornetBG:GetSkillEffect(p1, p2, remainingShots)
 		local damage = SpaceDamage(target, self.MinDamage)
 		if remainingShots == nil then remainingShots = self.Shots end
 		damage.sImageMark = MultishotLib:getImageMark(1, remainingShots, p1, target)
-		if remainingShots == 1 then damage.iDamage = self.Damage end
+		if remainingShots == 1 then damage.iDamage = amount end
 		ret:AddProjectile(p1, damage, self.Projectile, NO_DELAY)
 		ret:AddDelay(0.15)
 		if self.Self == "MonsterHunter_HornetBG_A" and remainingShots == 1 then ret:AddDelay(0.35) end	--more oomph
@@ -440,7 +443,7 @@ function meta_Hatch1:GetTargetScore(p)
 end
 
 function meta_Hatch1:GetTargetArea(p)
-	ret = PointList()
+	local ret = PointList()
 	ret:push_back(p)
 	return ret
 end
@@ -509,7 +512,7 @@ function MonsterHunter_SpiderIG:GetTargetArea(point)
 	local ret = PointList()
 	for i = DIR_START, DIR_END do
 		if not Board:IsBlocked(point + DIR_VECTORS[i]*2, PATH_MASSIVE) then ret:push_back(point + DIR_VECTORS[i]) end
-		for j = 1, 8 do
+		for j = 2, 8 do
 			ret:push_back(point + DIR_VECTORS[i]*j)
 			if Board:IsBlocked(point + DIR_VECTORS[i]*j, PATH_PROJECTILE) then break end
 		end
@@ -525,7 +528,10 @@ function MonsterHunter_SpiderIG:GetSkillEffect(p1, p2)
 	local amount = self.Damage
 	if pawn and pawn:GetAbility() == "MonHunSkill" then amount = amount + 1 end
 	if p1:Manhattan(p2) == 1 then
-		ret:AddLeap(p1, p1 + DIR_VECTORS[dir] * 2)
+		local move = PointList()
+		move:push_back(p1)
+		move:push_back(p1 + DIR_VECTORS[dir] * 2)
+		ret:AddLeap(move, -1)
 		local damage = SpaceDamage(p1 + DIR_VECTORS[dir], amount, DIR_FLIP)
 		damage.sAnimation = "SwipeClaw2"
 		ret:AddDamage(damage)
@@ -554,6 +560,12 @@ MonsterHunter_BouncerGS = Skill:new{
 	UpgradeCost = { 2 },
 	UpgradeList = { "+1 Range" },
 	ZoneTargeting = ZONE_ALL,
+	TipImage = {
+		Unit = Point(2,4),
+		Enemy1 = Point(2,1),
+		Enemy2 = Point(1,2),
+		Target = Point(2,1),
+	}
 }
 
 function MonsterHunter_BouncerGS:GetTargetArea(point)
@@ -579,11 +591,14 @@ function MonsterHunter_BouncerGS:GetSkillEffect(p1, p2)
 	local amount = self.Damage
 	if pawn and pawn:GetAbility() == "MonHunSkill" then amount = amount + 1 end
 	if p1:Manhattan(p2) == 1 then
-		local damage = SpaceDamage(p2, self.MinDamage, dir)
+		local damage = SpaceDamage(p2, self.MinDamage + (pawn:GetAbility() == "MonHunSkill" and 1 or 0), dir)
 		damage.sAnimation = "explosmash_"..dir
 		ret:AddMelee(p1, damage)
 	else
-		ret:AddLeap(p1, p2 - DIR_VECTORS[dir])
+		local move = PointList()
+		move:push_back(p1)
+		move:push_back(p2 - DIR_VECTORS[dir])
+		ret:AddLeap(move, -1)
 		local damage = SpaceDamage(p2, math.min(amount, p1:Manhattan(p2)), dir)
 		damage.sAnimation = "explosmash_"..dir
 		ret:AddDamage(damage)
@@ -626,7 +641,7 @@ function MonsterHunter_ScarabHH:GetSkillEffect(p1, p2)
 	ret:AddMelee(p1, damage)
 	if isDeadlyDamage(damage, Board:GetPawn(p2)) then
 		for i = 0, 2 do
-			if i ~= Board:GetPawn(p1):GetId() then 
+			if Board:GetPawn(i) and not Board:GetPawn(i):IsDead() and i ~= Board:GetPawn(p1):GetId() then 
 				ret:AddScript(string.format("Board:GetPawn(%s):SetBoosted(true)", i)) 
 				ret:AddScript(string.format("Board:GetPawn(%s):AddMoveBonus(1)", i)) 
 			end
@@ -682,7 +697,7 @@ function MonsterHunter_CentipedeLS:GetTargetArea(p1)
 		end
 		if max_i > 0 then
 			for i = 1,max_i do
-				point = p1 + DIR_VECTORS[dir]*i
+				local point = p1 + DIR_VECTORS[dir]*i
 				ret:push_back(point)
 			end
 		end
@@ -870,6 +885,7 @@ end
 function MonsterHunter_FireflyGL:GetFinalEffect(p1, p2, p3)
 	local ret = SkillEffect()
 	local dir = GetDirection(p2-p1)
+	local dir2 = GetDirection(p3-p1)
 	local target = GetProjectileEnd(p1, p3)
 	local pawn = Board:GetPawn(p1)
 	local amount = self.Damage
@@ -877,10 +893,10 @@ function MonsterHunter_FireflyGL:GetFinalEffect(p1, p2, p3)
 	local damage = SpaceDamage(p2, amount, dir)
 	damage.sAnimation = "explospear1_"..dir
 	ret:AddMelee(p1, damage)
-	local projectileDamage = SpaceDamage(target, 0, dir)
-	projectileDamage.sAnimation = "airpush_"..dir
-	ret:AddDamage(SpaceDamage(p1, 0, (dir+2)%4))
-	ret:AddProjectile(p1, projectileDamage, "effects/needle")
+	local projectileDamage = SpaceDamage(target, 0, dir2)
+	projectileDamage.sAnimation = "airpush_"..dir2
+	ret:AddDamage(SpaceDamage(p1, 0, (dir2+2)%4))
+	ret:AddProjectile(p1, projectileDamage, "effects/shot_firefly1")
 	return ret
 end
 
@@ -932,7 +948,7 @@ function MonsterHunter_CrusherGS:GetSkillEffect(p1, p2, doItNow)
 		damage.sAnimation = "explosmash_"..dir
 		ret:AddMelee(p1, damage)
 		ret:AddBounce(target, 5)
-		ret:AddScript("Board:StartShake(0.3")
+		ret:AddScript("Board:StartShake(0.3)")
 	elseif dist == 1 then
 		local damage = SpaceDamage(target, self.MinDamage + bonus)
 		damage.sAnimation = "explosmash_"..dir
@@ -949,7 +965,7 @@ function MonsterHunter_CrusherGS:GetSkillEffect(p1, p2, doItNow)
 	return ret
 end
 
-MonsterHunter_CrusherGS_A = MonsterHunter_CrusherGS:new{UpgradeDescription = "Deals more damage.", MinDamage = 3, Damage = 7, Self = "MonsterHunter_CrusherGS",}
+MonsterHunter_CrusherGS_A = MonsterHunter_CrusherGS:new{UpgradeDescription = "Deals more damage.", MinDamage = 3, Damage = 7, Self = "MonsterHunter_CrusherGS_A",}
 
 local function MonHunVeryQueuedAttack(mission)
 	for i = 0, 2 do
@@ -1072,10 +1088,17 @@ function MonsterHunter_GooHH:GetSkillEffect(p1, p2)
 		end
 	end
 	for _, i in ipairs(extract_table(Board:GetPawns(TEAM_ENEMY))) do
-		local removeWeb = SpaceDamage(Board:GetPawn(i), 0, DIR_FLIP)
-		removeWeb.bHide = true
-		ret:AddDamage(removeWeb)
-		ret:AddDamage(removeWeb)
+		local adjacentToWebbed = false
+		for dir = DIR_START, DIR_END do
+			local curr = Board:GetPawn(i):GetSpace() + DIR_VECTORS[dir]
+			if Board:GetPawn(curr) and Board:GetPawn(curr):IsGrappled() then adjacentToWebbed = true end
+		end
+		if adjacentToWebbed then
+			local removeWeb = SpaceDamage(Board:GetPawn(i):GetSpace(), 0, DIR_FLIP)
+			removeWeb.bHide = true
+			ret:AddDamage(removeWeb)
+			ret:AddDamage(removeWeb)
+		end
 	end
 	return ret
 end
@@ -1316,8 +1339,8 @@ MonsterHunter_PlasmodiaSA = Skill:new{
 	Class = "Brute",
 	Icon = "weapons/PlasmodiaSA.png",
 	Description = "Either toss the target or strike it multiple times.",
-	Damage = 1,
-	MaxDamage = 3,
+	MinDamage = 1,
+	Damage = 3,
 	PowerCost = 0,
 	Self = "MonsterHunter_PlasmodiaSA",
 	Upgrades = 1,
@@ -1345,19 +1368,18 @@ function MonsterHunter_PlasmodiaSA:GetSkillEffect(p1, p2, remainingShots)
 	local dir = GetDirection(p2-p1)
 	local target = p1+DIR_VECTORS[dir]
 	local dist = p1:Manhattan(p2)
-	local damage = self.Damage
 	local pawn = Board:GetPawn(p1)
-	local amount = self.MaxDamage
+	local amount = self.Damage
 	if pawn and pawn:GetAbility() == "MonHunSkill" then amount = amount + 1 end
 
 	if dist > 1 then
 		local move = PointList()
 		move:push_back(target)
 		move:push_back(p2)
-		ret:AddLeap(move)
-		ret:AddDamage(SpaceDamage(p2, damage))
+		ret:AddLeap(move, -1)
+		ret:AddDamage(SpaceDamage(p2, amount))
 	else
-		local damage = SpaceDamage(target, self.Damage)
+		local damage = SpaceDamage(target, self.MinDamage)
 		if remainingShots == nil then remainingShots = amount end
 		damage.sImageMark = MultishotLib:getImageMark(1, remainingShots, p1, target)
 		ret:AddMelee(p1, damage)
@@ -1378,8 +1400,8 @@ end
 
 MonsterHunter_PlasmodiaSA_A = MonsterHunter_PlasmodiaSA:new{
 	UpgradeDescription = "Deals 1 more damage.",
-	Damage = 2,
-	MaxDamage = 4,
+	MinDamage = 2,
+	Damage = 4,
 	Self = "MonsterHunter_PlasmodiaSA_A"
 }
 
@@ -1512,6 +1534,7 @@ MonsterHunter_GastropodCB_A = MonsterHunter_GastropodCB:new{UpgradeDescription =
 function MonsterHunter_GastropodCB:GetTargetArea(point)
 	local ret = PointList()
 	local pawn = Board:GetPawn(point)
+	local maxDist = 1
 	if pawn then
 		for i = 1, pawn:GetWeaponCount() do
 			if pawn:GetWeaponBaseType(i) == "MonsterHunter_GastropodCB" then maxDist = pawn:GetWeaponLimitedRemaining(i) end
@@ -1546,7 +1569,7 @@ function MonsterHunter_GastropodCB:GetSkillEffect(p1, p2)
 	if dist > 1 then	
 		local dummy = SpaceDamage(p1+DIR_VECTORS[dir])
 		dummy.sAnimation = "explosmash_"..dir
-		ret:AddMele(p1, dummy)
+		ret:AddMelee(p1, dummy)
 		for i = 1, dist-1 do
 			ret:AddBounce(p1+DIR_VECTORS[dir]*i)
 			ret:AddDelay(0.2)
@@ -1564,7 +1587,7 @@ function MonsterHunter_GastropodCB:GetSkillEffect(p1, p2)
 	else
 		local damage = SpaceDamage(p2, amount, dir)
 		ret:AddMelee(p1, damage)
-		ret:AddScript(string.format("modApi:runLater(function() Board:GetPawn(%s):SetWeaponLimitedRemaining(%s, %s) end)", pawn:GetId(), weaponIndex, pawn:GetWeaponLimitedRemaining(i) + 2))
+		ret:AddScript(string.format("modApi:runLater(function() Board:GetPawn(%s):SetWeaponLimitedRemaining(%s, %s) end)", pawn:GetId(), weaponIndex, pawn:GetWeaponLimitedRemaining(weaponIndex) + 2))
 	end
 	return ret
 end
@@ -1573,7 +1596,7 @@ MonsterHunter_RoachSNS = Skill:new{
 	Name = "Roach Sword&Shield",
 	Class = "Brute",
 	Icon = "weapons/RoachSNS.png",
-	Projectile = "effects/shot_blob", -- placeholder art, swap for an acid shot if you have one
+	Projectile = "effects/shot_firefly2",
 	Description = "Once per turn, fire a harmless A.C.I.D. projectile as a free action. If already used this turn, damage and push an adjacent tile instead.",
 	Damage = 1,
 	PathSize = 8,
@@ -1591,15 +1614,13 @@ MonsterHunter_RoachSNS = Skill:new{
  
 function MonsterHunter_RoachSNS:GetTargetArea(point)
 	local ret = PointList()
-	local usedThisTurn = MonHunRoachUsedThisTurn(Board:GetPawn(point))
 	local mission = GetCurrentMission()
+	local pawn = Board:GetPawn(p1)
 	for dir = DIR_START, DIR_END do
 		if not (pawn and mission and mission["ROACH_SNS_"..pawn:GetId()] == mission:GetTurnCount()) then
-			-- second use: adjacent tiles only
 			local curr = point + DIR_VECTORS[dir]
 			if Board:IsValid(curr) then ret:push_back(curr) end
 		else
-			-- first use: projectile, stops at the first blocker
 			for i = 1, self.PathSize do
 				local curr = point + DIR_VECTORS[dir] * i
 				if not Board:IsValid(curr) then break end
@@ -1625,7 +1646,6 @@ function MonsterHunter_RoachSNS:GetSkillEffect(p1, p2)
 		damage.iAcid = 1
 		ret:AddProjectile(p1, damage, self.Projectile, PROJ_DELAY)
  
-		-- scripts only run on real execution, not on preview
 		if pawn and not Board:IsTipImage() then
 			if mission then
 				ret:AddScript(string.format("GetCurrentMission()[%q] = %s", "ROACH_SNS_" .. pawn:GetId(), mission:GetTurnCount()))
