@@ -3,6 +3,7 @@
 -- o The TipImage for the Digger's encasing upgrade doesn't encase anything.
 
 local mod = modApi:getCurrentMod()
+local options = mod_loader.currentModContent[mod.id].options
 
 local resourcePath = mod_loader.mods[modApi.currentMod].resourcePath
 modApi:appendAsset("img/weapons/ranged_mothweapon.png", resourcePath.."img/weapons/ranged_mothweapon.png")
@@ -57,7 +58,7 @@ local achievements = {
 	Meta_GaiasCradle = modApi.achievements:add{
 		id = "Meta_GaiasCradle",
 		name = "Gaia's Cradle",
-		tip = "Have four buildings encased at the same time.",
+		tip = "Use Digging Tusks to have four buildings encased at the same time.",
 		img = resourcePath.."img/achievements/GaiasCradle.png",
 		squad = "Meta_TechnoVek3",
 	},
@@ -65,7 +66,7 @@ local achievements = {
 	Meta_RenfieldWho = modApi.achievements:add{
 		id = "Meta_RenfieldWho",
 		name = "Renfield who?",
-		tip = "Toss an unstable boulder covered in A.C.I.D. and fire.",
+		tip = "Use Mineral Prize to toss an unstable boulder covered in A.C.I.D. and fire.",
 		img = resourcePath.."img/achievements/RenfieldWho.png",
 		squad = "Meta_TechnoVek3",
 	},
@@ -89,7 +90,7 @@ end
 
 Meta_TechnoMothWeapon = Skill:new{
 	Name = "Repulsive Pellets",
-	Description = "Launch a pushing artillery attack. The Moth's wings also push everything adjacent to it.",
+	Description = "Launch a pushing artillery attack, then push all adjacent tiles.",
 	Class = "TechnoVek",
 	Icon = "weapons/ranged_mothweapon.png",
 	Rarity = 3,
@@ -164,7 +165,6 @@ end
 function Meta_TechnoMothWeapon:GetSkillEffect(p1,p2)
 	local ret = SkillEffect()
 	local direction = GetDirection(p2-p1)
-	local options = mod_loader.currentModContent[mod.id].options
 	local achievementCounter = 0
 	ret:AddBounce(p1, 1)
 	if self.TwoClick and Board:GetPawn(p1):GetMoveSpeed() >= 2 then
@@ -191,9 +191,7 @@ function Meta_TechnoMothWeapon:GetSkillEffect(p1,p2)
 				if Board:IsPawnSpace(p1 + DIR_VECTORS[dir]) and Board:GetPawn(p1 + DIR_VECTORS[dir]):IsPushable() then achievementCounter = achievementCounter + 1 end
 			end
 		end
-		-- ret:AddBounce(p2, 2)
 	end
-	--if achievementCounter >= 5 and not achievements.Meta_BlownAway:isComplete() then achievements.Meta_BlownAway:addProgress{ complete = true } end
 	if achievementCounter >= 5 then ret:AddScript("completeBlownAway()") end
 	return ret
 end
@@ -201,7 +199,6 @@ end
 function Meta_TechnoMothWeapon:GetFinalEffect(p1,p2,p3)
 	local ret = SkillEffect()
 	local direction = GetDirection(p3-p2)
-	local options = mod_loader.currentModContent[mod.id].options
 	local achievementCounter = 0
 	local damage
 	if p1 ~= p2 then
@@ -233,7 +230,6 @@ function Meta_TechnoMothWeapon:GetFinalEffect(p1,p2,p3)
 	if Board:IsPawnSpace(p3) and Board:GetPawn(p3):IsPushable() then achievementCounter = achievementCounter + 1 end
 	
 	ret:AddBounce(p3, 2)
-	--if achievementCounter >= 5 and not achievements.Meta_BlownAway:isComplete() then achievements.Meta_BlownAway:addProgress{ complete = true } end
 	if achievementCounter >= 5 then ret:AddScript("completeBlownAway()") end
 	return ret
 end
@@ -317,9 +313,12 @@ end
 
 function Meta_TechnoDiggerWeapon:GetSkillEffect(p1,p2)
 	local ret = SkillEffect()
+	local mission = GetCurrentMission()
+	local encasedCount = 0
 	if Board:IsTipImage() and self.EncaseBuildings then
 		ret:AddScript("Board:SetTerrain(Point(1, 2), 0)")
 		ret:AddScript("Board:AddPawn(\"Wall\", Point(1, 2))")
+		
 	end
 	for dir = DIR_START, DIR_END do
 		local curr = p1 + DIR_VECTORS[dir]
@@ -333,8 +332,8 @@ function Meta_TechnoDiggerWeapon:GetSkillEffect(p1,p2)
 			damage.sAnimation = "explorocker_"..dir
 			damage.sSound = "/enemy/digger_2/attack"
 			ret:AddDamage(damage)
-		elseif self.EncaseBuildings and curr == p2 then
-			local mission = GetCurrentMission()
+		elseif self.EncaseBuildings and (curr == p2 or (options.Meta_DiggerBuff and options.Meta_DiggerBuff.enabled and p1 == p2)) and not Board:GetPawn(curr) then
+		--check for pawns that might be on the building; adding a pawn on a pawn is a Bad Idea
 			if mission then
 				if not mission.EncasedBuildings then mission.EncasedBuildings = {} end
 				if Board:IsUniqueBuilding(curr) then 
@@ -344,11 +343,8 @@ function Meta_TechnoDiggerWeapon:GetSkillEffect(p1,p2)
 					ret:AddScript(string.format("GetCurrentMission().EncasedBuildings[%q] = %s", curr:GetString(), Board:GetHealth(curr) .. Board:GetMaxHealth(curr)))
 					--we store both current and max HP so we can remake a half-destroyed building later
 				end
-				local encasedCount = 0
-				for n in pairs(mission.EncasedBuildings) do 
-					encasedCount = encasedCount + 1 
-				end
-				if encasedCount >= 4 and not IsTestMechScenario() then ret:AddScript("completeGaiasCradle()") end
+				encasedCount = encasedCount + 1
+				
 				local freezeRock = false
 				if Board:IsFrozen(curr) then freezeRock = true end
 				damage.iFrozen = EFFECT_REMOVE
@@ -360,7 +356,6 @@ function Meta_TechnoDiggerWeapon:GetSkillEffect(p1,p2)
 				damage = SpaceDamage(curr)
 				if freezeRock then damage.iFrozen = EFFECT_CREATE end
 				ret:AddDamage(damage)
-				
 			end        
 		end
 	end	
@@ -378,6 +373,12 @@ function Meta_TechnoDiggerWeapon:GetSkillEffect(p1,p2)
 				end
 			end
 		end
+	end
+	if mission and mission.EncasedBuildings then
+		for n in pairs(mission.EncasedBuildings) do 
+			encasedCount = encasedCount + 1 
+		end
+		if encasedCount >= 4 and not IsTestMechScenario() then ret:AddScript("completeGaiasCradle()") end
 	end
 	return ret
 end
@@ -426,17 +427,17 @@ Meta_TechnoDiggerWeapon_AB = Meta_TechnoDiggerWeapon:new{
 }
 
 Wall2 = 
-	{
-		Name = "Rock",
-		Health = 2,
-		Neutral = true,
-		MoveSpeed = 0,
-		IsPortrait = false,
-		Image = "rock1",
-		SoundLocation = "/support/rock/",
-		DefaultTeam = TEAM_NONE,
-		ImpactMaterial = IMPACT_ROCK
-	}
+{
+	Name = "Rock",
+	Health = 2,
+	Neutral = true,
+	MoveSpeed = 0,
+	IsPortrait = false,
+	Image = "rock1",
+	SoundLocation = "/support/rock/",
+	DefaultTeam = TEAM_NONE,
+	ImpactMaterial = IMPACT_ROCK
+}
 AddPawn("Wall2") 
 
 
@@ -580,7 +581,6 @@ AddPawn("BombRockNoBoom")
 
 function Meta_TechnoTumblebugWeapon:GetTargetArea(point)
 	local ret = PointList()
-	local options = mod_loader.currentModContent[mod.id].options
 	for i = DIR_START, DIR_END do
 		local curr = point + DIR_VECTORS[i]
 		if not Board:IsBlocked(curr, PATH_GROUND) then ret:push_back(curr) end	
@@ -613,7 +613,6 @@ end
 
 function Meta_TechnoTumblebugWeapon:GetSecondTargetArea(p1, p2)
 	local ret = PointList()
-	local options = mod_loader.currentModContent[mod.id].options
 	for i = DIR_START, DIR_END do
 		local curr = p1 + DIR_VECTORS[i]
 		if not Board:IsBlocked(curr, PATH_GROUND) and curr ~= p2 then ret:push_back(curr) end
@@ -663,7 +662,6 @@ end
 
 function Meta_TechnoTumblebugWeapon:TossStuff(ret, p1, p2)
 	local direction = GetDirection(p2-p1)
-	local options = mod_loader.currentModContent[mod.id].options
 	local didSidePush
 	if p1:Manhattan(p2) == 1 and not Board:GetPawn(p2) then	
 	--just spawning a rock

@@ -33,6 +33,12 @@ function mod:metadata()
 		"Check to prevent the Techno-Moth from pushing an adjacent unit in the same direction it fires (default: false).",
 		{ enabled = false }
 	)
+	modApi:addGenerationOption(
+		"Meta_DiggerBuff",
+		"Digging Tusks can encase multiple buildings",
+		"Check to allow the Techno-Digger, with the Encase Buildings upgrade, to encase multiple buildings when self-targeting (default: false).",
+		{ enabled = false }
+	)
 	-- modApi:addGenerationOption(
 		-- "Meta_TumblebugNerf",
 		-- "Mineral Prize unit toss range limit",
