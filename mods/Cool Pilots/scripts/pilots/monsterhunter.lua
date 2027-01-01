@@ -16,7 +16,7 @@ local pilot = {
 function this:init(mod)
 	CreatePilot(pilot)
 	modApi:setText("Pilot_MonHunSkill_Title", "Carve")
-	modApi:setText("Pilot_MonHunSkill_Text", "Bosses leave corpses. Ending a mission next to one grants a Hunter Weapon. Hunter Weapons are stronger.")
+	modApi:setText("Pilot_MonHunSkill_Text", "Bosses grant a Hunter Weapon. Hunter Weapons are stronger. Can use a Hunting Tool once per mission.")
 	
 	local options = mod_loader.currentModContent["Meta_CoolPilots"].options
 	local tool = options and options.Meta_MonHunTool and options.Meta_MonHunTool.value
