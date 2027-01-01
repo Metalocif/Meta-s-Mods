@@ -336,6 +336,28 @@ local function EVENT_onModsLoaded()
 			end
 		end
 	end)
+	modApi:addMissionNextPhaseCreatedHook(function()
+		modApi:conditionalHook(
+		function()
+			return Game ~= nil and GAME ~= nil and GetCurrentMission() ~= nil and Board ~= nil
+		end,
+		function()
+			local mission = GetCurrentMission()
+			if mission == nil then return end
+			for i = 0, 2 do
+				local pawn = Board:GetPawn(i)
+				if pawn and pawn:IsAbility("GalateaSkill") then
+					local notVanillaCount = IsSkillOnPawn(pawn, "Not Vanilla")
+					if notVanillaCount then
+						for i = 0, 2 do
+							Board:GetPawn(i):SetShield(true)
+							if notVanillaCount > 1 then Board:GetPawn(i):AddMoveBonus(1) end
+						end  
+					end
+				end
+			end
+		end)
+	end)
 	modApi:addVoiceEventHook(function(eventInfo, customOdds, suppress)
 		if GAME.GalateaWantsSilence == true then GAME.GalateaWantsSilence = nil return true end
 		return false
@@ -367,11 +389,7 @@ modApi.events.onPawnLanded:subscribe(function(pawnId)
 		if notVanillaCount then
 			for i = 0, 2 do
 				Board:GetPawn(i):SetShield(true)
-			end
-			if notVanillaCount > 1 then
-				for i = 0, 2 do
-					Board:GetPawn(i):AddMoveBonus(1)
-				end
+				if notVanillaCount > 1 then Board:GetPawn(i):AddMoveBonus(1) end
 			end
 		end
 	end
